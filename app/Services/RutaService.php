@@ -20,7 +20,7 @@ class RutaService
             ->orderByDesc('clientes.es_frecuente')
             ->orderBy('pedidos.created_at')
             ->select('pedidos.*')
-            ->with('cliente')
+            ->with('cliente.usuario')
             ->get();
     }
 

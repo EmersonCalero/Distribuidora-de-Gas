@@ -16,7 +16,7 @@ class ClienteController extends Controller
 
     public function show(Cliente $cliente)
     {
-        return new ClienteResource($cliente->load(['usuario']));
+        return new ClienteResource($cliente->load(['usuario', 'pedidos.balon']));
     }
 
     public function store(ClienteRequest $request)

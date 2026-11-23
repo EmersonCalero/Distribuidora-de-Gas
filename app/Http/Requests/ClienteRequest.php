@@ -13,6 +13,7 @@ class ClienteRequest extends ApiRequest
         return [
             'usuario_id'          => [$r, 'exists:usuarios,id', Rule::unique('clientes', 'usuario_id')->ignore($this->route('cliente'))],
             'tipo_cliente'        => [$r, Rule::in(['residencial', 'comercial', 'industrial'])],
+            'ruc'                 => ['nullable', 'digits:11', Rule::unique('clientes', 'ruc')->ignore($this->route('cliente'))],
             'es_frecuente'        => ['sometimes', 'boolean'],
             'zona'                => [$r, 'string', 'max:100'],
             'direccion'           => [$r, 'string', 'max:255'],
@@ -36,6 +37,8 @@ class ClienteRequest extends ApiRequest
             'usuario_id.exists' => 'La persona indicada no está registrada en usuarios.',
             'usuario_id.unique' => 'Esa persona ya está registrada como cliente.',
             'tipo_cliente.in'   => 'El tipo de cliente debe ser residencial, comercial o industrial.',
+            'ruc.digits' => 'El RUC debe tener exactamente 11 dígitos.',
+            'ruc.unique' => 'Ese RUC ya está registrado en otro cliente.',
         ]);
     }
 }

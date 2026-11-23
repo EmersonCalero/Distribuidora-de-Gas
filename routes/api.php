@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\UsuarioController;
 use App\Http\Controllers\Api\VehiculoController;
 use Illuminate\Support\Facades\Route;
 
+Route::name('api.')->group(function () {
 // 1. Catálogos: apiResource con CRUD completo
 $catalogos = [
     'usuarios'    => [UsuarioController::class, 'usuario'],
@@ -34,10 +35,12 @@ foreach ($catalogos as $uri => [$controlador, $parametro]) {
 // 2. Acciones operativas (antes de los recursos con {parametro})
 Route::get('/pedidos/por-asignar', [PedidoController::class, 'porAsignar']);
 Route::post('/pedidos/{pedido}/confirmar', [PedidoController::class, 'confirmar']);
+Route::post('/pedidos/{pedido}/cancelar', [PedidoController::class, 'cancelar']);
 Route::post('/pedidos/{pedido}/asignar-ruta', [PedidoController::class, 'asignarRuta']);
 Route::post('/rutas-entrega/{rutaEntrega}/iniciar', [RutaEntregaController::class, 'iniciar']);
 Route::post('/rutas-entrega/{rutaEntrega}/completar', [RutaEntregaController::class, 'completar']);
 Route::post('/stock-balones/ajustes', [StockBalonController::class, 'ajustar']);
+Route::post('/stock-balones/cambio-estado', [StockBalonController::class, 'cambiarEstado']);
 
 // 3. Recursos operativos: solo las acciones que admite cada uno
 $operativos = [
@@ -58,3 +61,4 @@ foreach ($operativos as $uri => [$controlador, $parametro, $acciones]) {
 // 4. Trazabilidad
 Route::get('/balones/{balon}/movimientos', [TrazabilidadController::class, 'movimientos']);
 Route::get('/almacenes/{almacen}/stock', [TrazabilidadController::class, 'stock']);
+});

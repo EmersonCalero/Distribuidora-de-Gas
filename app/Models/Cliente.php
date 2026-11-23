@@ -10,7 +10,7 @@ class Cliente extends Model
 {
     protected $table = 'clientes';
 
-    protected $fillable = ['usuario_id', 'tipo_cliente', 'es_frecuente', 'zona', 'direccion', 'dia_compra_habitual', 'notas', 'activo'];
+    protected $fillable = ['usuario_id', 'tipo_cliente', 'ruc', 'es_frecuente', 'zona', 'direccion', 'dia_compra_habitual', 'notas', 'activo'];
 
     protected $casts = ['es_frecuente' => 'boolean', 'activo' => 'boolean'];
 

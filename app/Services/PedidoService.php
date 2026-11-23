@@ -88,6 +88,22 @@ class PedidoService
         });
     }
 
+    /** Cancela un pedido solo si sigue pendiente (todavía no descontó stock). */
+    public function cancelar(Pedido $pedido): Pedido
+    {
+        return DB::transaction(function () use ($pedido) {
+            $pedido = Pedido::lockForUpdate()->findOrFail($pedido->id);
+
+            if ($pedido->estado !== 'pendiente') {
+                throw new ReglaNegocioException('RN-09: solo puede cancelarse un pedido pendiente.');
+            }
+
+            $pedido->update(['estado' => 'cancelado']);
+
+            return $pedido->load(['cliente', 'balon']);
+        });
+    }
+
     private function validarCliente(int $clienteId): Cliente
     {
         $cliente = Cliente::with('usuario')->findOrFail($clienteId);

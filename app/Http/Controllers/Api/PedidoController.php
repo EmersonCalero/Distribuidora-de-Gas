@@ -49,6 +49,11 @@ class PedidoController extends Controller
         );
     }
 
+    public function cancelar(Pedido $pedido)
+    {
+        return new PedidoResource($this->pedidos->cancelar($pedido));
+    }
+
     public function asignarRuta(Pedido $pedido)
     {
         return new PedidoResource($this->rutas->asignar($pedido));

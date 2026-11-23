@@ -13,6 +13,8 @@ class StockBalonResource extends JsonResource
             'id'           => $this->id,
             'stock_llenos' => $this->stock_llenos,
             'stock_vacios' => $this->stock_vacios,
+            'stock_mantenimiento' => $this->stock_mantenimiento,
+            'stock_mal_estado' => $this->stock_mal_estado,
             'balon'        => new BalonResource($this->whenLoaded('balon')),
             'almacen'      => new AlmacenResource($this->whenLoaded('almacen')),
         ];

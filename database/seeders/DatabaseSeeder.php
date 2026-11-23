@@ -15,5 +15,6 @@ class DatabaseSeeder extends Seeder
         );
 
         $this->call(DatosEjemploSeeder::class);
+        $this->call(DatosDemoSeeder::class);
     }
 }

@@ -13,7 +13,7 @@ class AjusteStockRequest extends ApiRequest
             'almacen_id'   => ['required', 'exists:almacenes,id'],
             'user_id'      => ['required', 'exists:users,id'],
             'tipo'         => ['required', Rule::in(['entrada', 'salida'])],
-            'estado_balon' => ['required', Rule::in(['lleno', 'vacio'])],
+            'estado_balon' => ['required', Rule::in(['lleno', 'vacio', 'mantenimiento', 'mal_estado'])],
             'cantidad'     => ['required', 'integer', 'min:1'],
             'observacion'  => ['required', 'string', 'max:255'],
         ];
@@ -32,7 +32,7 @@ class AjusteStockRequest extends ApiRequest
         return array_merge(parent::messages(), [
             'observacion.required' => 'RN-03: todo ajuste de stock debe registrar su motivo.',
             'tipo.in'              => 'El tipo de ajuste debe ser entrada o salida.',
-            'estado_balon.in'      => 'El estado del balón debe ser lleno o vacio.',
+            'estado_balon.in'      => 'El estado del balón debe ser lleno, vacio, mantenimiento o mal_estado.',
         ]);
     }
 }

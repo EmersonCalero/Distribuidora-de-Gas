@@ -12,6 +12,7 @@ class ClienteResource extends JsonResource
         return [
             'id'                  => $this->id,
             'tipo_cliente'        => $this->tipo_cliente,
+            'ruc'                 => $this->ruc,
             'es_frecuente'        => $this->es_frecuente,
             'zona'                => $this->zona,
             'direccion'           => $this->direccion,

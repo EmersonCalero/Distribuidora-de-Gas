@@ -21,7 +21,7 @@ class CompraService
 
             // RN-11 (sugerida): el ingreso no puede superar la capacidad del almacén
             $ocupado = (int) StockBalon::where('almacen_id', $almacen->id)
-                ->sum(DB::raw('stock_llenos + stock_vacios'));
+                ->sum(DB::raw('stock_llenos + stock_vacios + stock_mantenimiento + stock_mal_estado'));
 
             if ($ocupado + $d['cantidad'] > $almacen->capacidad) {
                 throw new ReglaNegocioException('RN-11: la compra supera la capacidad del almacén.');

@@ -9,7 +9,7 @@ class StockBalon extends Model
 {
     protected $table = 'stock_balones';
 
-    protected $fillable = ['balon_id', 'almacen_id', 'stock_llenos', 'stock_vacios'];
+    protected $fillable = ['balon_id', 'almacen_id', 'stock_llenos', 'stock_vacios', 'stock_mantenimiento', 'stock_mal_estado'];
 
     public function balon(): BelongsTo
     {
