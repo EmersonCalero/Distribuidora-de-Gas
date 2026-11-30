@@ -98,12 +98,12 @@ new class extends Component
         <div class="grid grid-cols-2 gap-3">
         <div>
             <label for="nombre" class="block text-sm font-medium">Nombre</label>
-            <input id="nombre" type="text" wire:model.blur="nombre" class="w-full border rounded px-3 py-2">
+            <input id="nombre" type="text" wire:model.blur="nombre" class="w-full border rounded px-3 py-2" x-on:blur="$el.value = $el.value.trim()">
             @error('nombre') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
         <div>
             <label for="direccion" class="block text-sm font-medium">Dirección</label>
-            <input id="direccion" type="text" wire:model.blur="direccion" class="w-full border rounded px-3 py-2">
+            <input id="direccion" type="text" wire:model.blur="direccion" class="w-full border rounded px-3 py-2" x-on:blur="$el.value = $el.value.trim()">
             @error('direccion') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
         <div>

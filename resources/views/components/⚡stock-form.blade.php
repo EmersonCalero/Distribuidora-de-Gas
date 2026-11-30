@@ -183,7 +183,7 @@ new class extends Component
 
         <div>
             <label class="block text-sm font-medium">Cantidad</label>
-            <input type="text" wire:model.blur="cantidad" class="w-full border rounded px-3 py-2">
+            <input type="text" wire:model.blur="cantidad" class="w-full border rounded px-3 py-2" x-on:blur="$el.value = $el.value.trim()">
             @error('cantidad') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
 

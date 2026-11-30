@@ -106,22 +106,22 @@ new class extends Component
         <div class="grid grid-cols-2 gap-3">
         <div>
             <label for="ruc" class="block text-sm font-medium">RUC</label>
-            <input id="ruc" type="text" maxlength="11" wire:model.blur="ruc" class="w-full border rounded px-3 py-2">
+            <input id="ruc" type="text" maxlength="11" wire:model.blur="ruc" class="w-full border rounded px-3 py-2" x-on:blur="$el.value = $el.value.trim()">
             @error('ruc') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
         <div>
             <label for="razon_social" class="block text-sm font-medium">Razón social</label>
-            <input id="razon_social" type="text" wire:model.blur="razon_social" class="w-full border rounded px-3 py-2">
+            <input id="razon_social" type="text" wire:model.blur="razon_social" class="w-full border rounded px-3 py-2" x-on:blur="$el.value = $el.value.trim()">
             @error('razon_social') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
         <div>
             <label for="telefono" class="block text-sm font-medium">Teléfono</label>
-            <input id="telefono" type="text" maxlength="9" wire:model.blur="telefono" class="w-full border rounded px-3 py-2">
+            <input id="telefono" type="text" maxlength="9" wire:model.blur="telefono" class="w-full border rounded px-3 py-2" x-on:blur="$el.value = $el.value.trim()">
             @error('telefono') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
         <div>
             <label for="direccion" class="block text-sm font-medium">Dirección</label>
-            <input id="direccion" type="text" wire:model.blur="direccion" class="w-full border rounded px-3 py-2">
+            <input id="direccion" type="text" wire:model.blur="direccion" class="w-full border rounded px-3 py-2" x-on:blur="$el.value = $el.value.trim()">
             @error('direccion') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
         </div>

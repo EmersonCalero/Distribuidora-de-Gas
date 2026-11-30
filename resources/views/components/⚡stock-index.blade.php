@@ -18,9 +18,13 @@ new class extends Component
     #[Url(as: 'balon', except: '')]
     public $balon_id = '';
 
+    // Nivel de llenos: agotado (0), bajo (1-50), medio (51-100), alto (más de 100)
+    #[Url(as: 'nivel', except: '')]
+    public $nivel = '';
+
     public function updating($propiedad)
     {
-        if (in_array($propiedad, ['almacen_id', 'balon_id'])) {
+        if (in_array($propiedad, ['almacen_id', 'balon_id', 'nivel'])) {
             $this->resetPage();
         }
     }
@@ -40,6 +44,14 @@ new class extends Component
         if ($this->balon_id) {
             $consulta->where('balon_id', $this->balon_id);
         }
+
+        match ($this->nivel) {
+            'agotado' => $consulta->where('stock_llenos', 0),
+            'bajo' => $consulta->whereBetween('stock_llenos', [1, 50]),
+            'medio' => $consulta->whereBetween('stock_llenos', [51, 100]),
+            'alto' => $consulta->where('stock_llenos', '>', 100),
+            default => null,
+        };
 
         return [
             'stocks' => $consulta->orderBy('almacen_id')->orderBy('balon_id')->paginate(10),
@@ -64,6 +76,13 @@ new class extends Component
                 <option value="{{ $b->id }}">{{ $b->codigo }} - {{ $b->marca }}</option>
             @endforeach
         </select>
+        <select wire:model.live="nivel" class="col-span-2 border rounded px-3 py-2 bg-white">
+            <option value="">Todos los niveles de stock</option>
+            <option value="agotado">Agotado (0 llenos)</option>
+            <option value="bajo">Bajo (1 a 50)</option>
+            <option value="medio">Medio (51 a 100)</option>
+            <option value="alto">Alto (más de 100)</option>
+        </select>
     </div>
 
     <table class="w-full text-left bg-white rounded">
@@ -82,7 +101,19 @@ new class extends Component
                 <tr wire:key="stock-{{ $s->id }}" class="border-b">
                     <td class="p-2">{{ $s->almacen->nombre }}</td>
                     <td class="p-2">{{ $s->balon->codigo }}</td>
-                    <td class="p-2 font-semibold text-green-700">{{ $s->stock_llenos }}</td>
+                    <td class="p-2">
+                        @php
+                            $n = $s->stock_llenos;
+                            [$color, $texto] = match (true) {
+                                $n == 0 => ['bg-red-100 text-red-700', 'Agotado'],
+                                $n <= 50 => ['bg-orange-100 text-orange-700', 'Bajo'],
+                                $n <= 100 => ['bg-yellow-100 text-yellow-800', 'Medio'],
+                                default => ['bg-green-100 text-green-700', 'Alto'],
+                            };
+                        @endphp
+                        <span class="font-semibold">{{ $n }}</span>
+                        <span class="ml-1 rounded px-2 text-xs {{ $color }}">{{ $texto }}</span>
+                    </td>
                     <td class="p-2 text-gray-700">{{ $s->stock_vacios }}</td>
                     <td class="p-2 text-orange-600">{{ $s->stock_mantenimiento }}</td>
                     <td class="p-2 text-red-600">{{ $s->stock_mal_estado }}</td>

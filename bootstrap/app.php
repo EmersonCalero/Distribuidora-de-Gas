@@ -18,8 +18,13 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->api(prepend: [ForceJsonResponse::class]);
+        // Quien ya inició sesión y entra a /login va directo al panel
+        $middleware->redirectUsersTo('/clientes');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // La API siempre responde errores en JSON
+        $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->is('api/*') || $request->expectsJson());
+
         // 404: ruta o registro inexistente
         $exceptions->render(function (NotFoundHttpException $e, Request $request) {
             if ($request->is('api/*')) {

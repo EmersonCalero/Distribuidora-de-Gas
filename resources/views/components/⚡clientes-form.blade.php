@@ -161,12 +161,12 @@ new class extends Component
         <div class="grid grid-cols-2 gap-3">
             <div>
                 <label for="nombre" class="block text-sm font-medium">Nombre</label>
-                <input id="nombre" type="text" wire:model.blur="nombre" class="w-full border rounded px-3 py-2">
+                <input id="nombre" type="text" wire:model.blur="nombre" class="w-full border rounded px-3 py-2" x-on:blur="$el.value = $el.value.trim()">
                 @error('nombre') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
             </div>
             <div>
                 <label for="apellido" class="block text-sm font-medium">Apellido</label>
-                <input id="apellido" type="text" wire:model.blur="apellido" class="w-full border rounded px-3 py-2">
+                <input id="apellido" type="text" wire:model.blur="apellido" class="w-full border rounded px-3 py-2" x-on:blur="$el.value = $el.value.trim()">
                 @error('apellido') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
             </div>
         </div>
@@ -174,19 +174,19 @@ new class extends Component
         <div class="grid grid-cols-2 gap-3">
             <div>
                 <label for="dni" class="block text-sm font-medium">DNI</label>
-                <input id="dni" type="text" maxlength="8" wire:model.blur="dni" class="w-full border rounded px-3 py-2">
+                <input id="dni" type="text" maxlength="8" wire:model.blur="dni" class="w-full border rounded px-3 py-2" x-on:blur="$el.value = $el.value.trim()">
                 @error('dni') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
             </div>
             <div>
                 <label for="telefono" class="block text-sm font-medium">Teléfono</label>
-                <input id="telefono" type="text" maxlength="9" wire:model.blur="telefono" class="w-full border rounded px-3 py-2">
+                <input id="telefono" type="text" maxlength="9" wire:model.blur="telefono" class="w-full border rounded px-3 py-2" x-on:blur="$el.value = $el.value.trim()">
                 @error('telefono') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
             </div>
         </div>
 
         <div>
             <label for="email" class="block text-sm font-medium">Correo (opcional)</label>
-            <input id="email" type="email" wire:model.blur="email" class="w-full border rounded px-3 py-2">
+            <input id="email" type="email" wire:model.blur="email" class="w-full border rounded px-3 py-2" x-on:blur="$el.value = $el.value.trim()">
             @error('email') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
 
@@ -204,14 +204,14 @@ new class extends Component
         @if ($tipo_cliente !== 'residencial')
             <div>
                 <label for="ruc" class="block text-sm font-medium">RUC (opcional)</label>
-                <input id="ruc" type="text" maxlength="11" wire:model.blur="ruc" class="w-full border rounded px-3 py-2">
+                <input id="ruc" type="text" maxlength="11" wire:model.blur="ruc" class="w-full border rounded px-3 py-2" x-on:blur="$el.value = $el.value.trim()">
                 @error('ruc') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
             </div>
         @endif
 
         <div>
             <label for="zona" class="block text-sm font-medium">Zona</label>
-            <input id="zona" type="text" list="zonas-lista" wire:model.blur="zona" class="w-full border rounded px-3 py-2">
+            <input id="zona" type="text" list="zonas-lista" wire:model.blur="zona" class="w-full border rounded px-3 py-2" x-on:blur="$el.value = $el.value.trim()">
             <datalist id="zonas-lista">
                 @foreach (\App\Models\Cliente::query()->distinct()->orderBy('zona')->pluck('zona') as $z)
                     <option value="{{ $z }}"></option>
@@ -222,7 +222,7 @@ new class extends Component
 
         <div>
             <label for="direccion" class="block text-sm font-medium">Dirección de entrega</label>
-            <input id="direccion" type="text" wire:model.blur="direccion" class="w-full border rounded px-3 py-2">
+            <input id="direccion" type="text" wire:model.blur="direccion" class="w-full border rounded px-3 py-2" x-on:blur="$el.value = $el.value.trim()">
             @error('direccion') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
 

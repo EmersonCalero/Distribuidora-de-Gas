@@ -110,17 +110,17 @@ new class extends Component
         <div class="grid grid-cols-2 gap-3">
         <div>
             <label for="placa" class="block text-sm font-medium">Placa</label>
-            <input id="placa" type="text" maxlength="10" wire:model.blur="placa" class="w-full border rounded px-3 py-2">
+            <input id="placa" type="text" maxlength="10" wire:model.blur="placa" class="w-full border rounded px-3 py-2" x-on:blur="$el.value = $el.value.trim()">
             @error('placa') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
         <div>
             <label for="marca" class="block text-sm font-medium">Marca</label>
-            <input id="marca" type="text" wire:model.blur="marca" class="w-full border rounded px-3 py-2">
+            <input id="marca" type="text" wire:model.blur="marca" class="w-full border rounded px-3 py-2" x-on:blur="$el.value = $el.value.trim()">
             @error('marca') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
         <div>
             <label for="modelo" class="block text-sm font-medium">Modelo</label>
-            <input id="modelo" type="text" wire:model.blur="modelo" class="w-full border rounded px-3 py-2">
+            <input id="modelo" type="text" wire:model.blur="modelo" class="w-full border rounded px-3 py-2" x-on:blur="$el.value = $el.value.trim()">
             @error('modelo') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
         <div>
