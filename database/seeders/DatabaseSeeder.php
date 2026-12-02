@@ -11,9 +11,10 @@ class DatabaseSeeder extends Seeder
     {
         User::firstOrCreate(
             ['email' => 'admin@distribuidora.test'],
-            ['name' => 'Administrador', 'password' => 'cambiar-esta-clave']
+            ['name' => 'Administrador', 'password' => 'cambiar-esta-clave', 'rol' => 'admin']
         );
 
+        $this->call(UsuarioSeeder::class);
         $this->call(DatosEjemploSeeder::class);
         $this->call(DatosDemoSeeder::class);
     }

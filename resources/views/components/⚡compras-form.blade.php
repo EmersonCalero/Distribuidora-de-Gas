@@ -5,6 +5,7 @@ use App\Models\Almacen;
 use App\Models\Balon;
 use App\Models\Proveedor;
 use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use App\Services\CompraService;
 use Livewire\Component;
 
@@ -49,6 +50,8 @@ new class extends Component
 
     public function guardar(CompraService $servicio)
     {
+        Gate::authorize('registrar-movimiento');
+
         $datos = $this->validate();
         $datos['user_id'] = auth()->id() ?? User::value('id');
 
@@ -138,7 +141,7 @@ new class extends Component
         </div>
 
         <div class="flex gap-2">
-            <button type="submit" class="rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700">Registrar compra</button>
+            <button type="submit" wire:loading.attr="disabled" class="rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700">Registrar compra</button>
             <button type="button" wire:click="cancelar"
                     class="rounded bg-gray-400 px-4 py-2 text-white hover:bg-gray-500">Cancelar</button>
         </div>

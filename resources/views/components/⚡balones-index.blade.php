@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Balon;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -49,6 +50,8 @@ new class extends Component
 
     public function eliminar($id)
     {
+        Gate::authorize('es-admin');
+
         $this->reset(['mensaje', 'error']);
 
         $registro = Balon::findOrFail($id);
@@ -101,6 +104,7 @@ new class extends Component
                     <td class="p-2">S/ {{ number_format($r->precio_venta, 2) }}</td>
                     <td class="p-2"><span class="capitalize">{{ $r->estado }}</span></td>
                     <td class="p-2">
+                        @can('es-admin')
                         <button type="button"
                                 wire:click="$dispatch('editar-balon', { id: {{ $r->id }} })"
                                 class="rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700">
@@ -112,6 +116,7 @@ new class extends Component
                                 class="rounded bg-red-600 px-3 py-1 text-sm text-white hover:bg-red-700">
                             Eliminar
                         </button>
+                        @endcan
                     </td>
                 </tr>
             @empty

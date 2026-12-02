@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Balon;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -57,6 +58,8 @@ new class extends Component
 
     public function guardar()
     {
+        Gate::authorize('es-admin');
+
         $datos = $this->validate();
 
         if ($this->registro) {
@@ -89,6 +92,8 @@ new class extends Component
     #[On('editar-balon')]
     public function editar($id)
     {
+        Gate::authorize('es-admin');
+
         $this->registro = Balon::findOrFail($id);
         $this->fill([
             'codigo' => $this->registro->codigo,

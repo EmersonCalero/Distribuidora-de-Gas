@@ -4,6 +4,7 @@ use App\Exceptions\ReglaNegocioException;
 use App\Models\Almacen;
 use App\Models\Balon;
 use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use App\Services\StockService;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
@@ -65,6 +66,8 @@ new class extends Component
 
     public function guardar(StockService $stock)
     {
+        Gate::authorize('registrar-movimiento');
+
         $datos = $this->validate();
 
         // Mientras no haya inicio de sesión, el movimiento se registra a nombre del primer usuario (admin)
@@ -85,6 +88,7 @@ new class extends Component
         $this->resetValidation();
         session()->flash('ok', 'Stock actualizado correctamente.');
         $this->dispatch('stock-actualizado');
+        $this->dispatch('movimiento-registrado');
     }
 
     // Limpia todas las casillas y los errores del movimiento
@@ -194,7 +198,7 @@ new class extends Component
         </div>
 
         <div class="flex gap-2">
-            <button type="submit" class="rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700">Guardar</button>
+            <button type="submit" wire:loading.attr="disabled" class="rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700">Guardar</button>
             <button type="button" wire:click="cancelar"
                     class="rounded bg-gray-400 px-4 py-2 text-white hover:bg-gray-500">Cancelar</button>
         </div>

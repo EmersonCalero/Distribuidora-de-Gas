@@ -19,6 +19,8 @@ new class extends Component
     @livewire('balones-index')
 @endsection
 
+@can('es-admin')
 @section('formulario')
     @livewire('balones-form')
 @endsection
+@endcan

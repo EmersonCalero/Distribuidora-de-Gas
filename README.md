@@ -56,3 +56,17 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+
+## Autorización por roles
+
+Iniciar sesión no da permiso para todo: cada acción se valida con un Gate (`app/Providers/AppServiceProvider.php`).
+`Gate::authorize(...)` en el servidor es la barrera real (responde 403); `@can` solo oculta botones.
+
+| Acción | admin | almacenero |
+|---|---|---|
+| Ver listados y kardex | Sí | Sí |
+| Registrar compras y movimientos de stock | Sí | Sí |
+| Crear, editar y eliminar balones | Sí | No (403) |
+
+Usuarios de prueba: `admin@distribuidora.test` (admin) y `almacenero@distribuidora.test` (almacenero), creados con `php artisan db:seed --class=UsuarioSeeder`.

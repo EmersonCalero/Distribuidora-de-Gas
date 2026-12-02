@@ -11,7 +11,7 @@
     <div>
         @auth
             <header class="flex items-center justify-end gap-4 bg-white px-6 py-3 shadow">
-                <span class="font-medium">{{ auth()->user()->name }}</span>
+                <span class="font-medium">{{ auth()->user()->name }} <span class="text-sm text-gray-500">({{ auth()->user()->rol }})</span></span>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700">
