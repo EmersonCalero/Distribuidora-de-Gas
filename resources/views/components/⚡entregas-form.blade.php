@@ -4,6 +4,7 @@ use App\Exceptions\ReglaNegocioException;
 use App\Models\Pedido;
 use App\Models\User;
 use App\Services\EntregaService;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 
 new class extends Component
@@ -49,6 +50,8 @@ new class extends Component
 
     public function guardar(EntregaService $entregas)
     {
+        Gate::authorize('registrar-entregas');
+
         $datos = $this->validate();
         $datos['user_id'] = auth()->id() ?? User::value('id');
 

@@ -9,6 +9,7 @@ use App\Models\StockBalon;
 use App\Services\PedidoService;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 
 new class extends Component
@@ -51,6 +52,8 @@ new class extends Component
 
     public function guardar(PedidoService $pedidos)
     {
+        Gate::authorize('gestionar-pedidos');
+
         $datos = $this->validate();
 
         try {
@@ -78,6 +81,8 @@ new class extends Component
     #[On('editar-pedido')]
     public function editar($id)
     {
+        Gate::authorize('gestionar-pedidos');
+
         $this->pedido = Pedido::findOrFail($id);
         $this->fill([
             'cliente_id' => $this->pedido->cliente_id,

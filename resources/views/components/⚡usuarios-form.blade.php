@@ -3,6 +3,7 @@
 use App\Models\Usuario;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 
 new class extends Component
@@ -65,6 +66,8 @@ new class extends Component
 
     public function guardar()
     {
+        Gate::authorize('gestionar-usuarios');
+
         $datos = $this->validate();
 
         // Los campos opcionales vacíos se guardan como NULL
@@ -104,6 +107,8 @@ new class extends Component
     #[On('editar-usuario')]
     public function editar($id)
     {
+        Gate::authorize('gestionar-usuarios');
+
         $this->registro = Usuario::findOrFail($id);
         $this->fill([
             'nombre' => $this->registro->nombre,

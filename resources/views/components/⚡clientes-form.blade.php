@@ -6,6 +6,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 
 new class extends Component
@@ -85,6 +86,8 @@ new class extends Component
 
     public function guardar()
     {
+        Gate::authorize('gestionar-clientes');
+
         $datos = $this->validate();
 
         // Un cliente residencial no lleva RUC
@@ -129,6 +132,8 @@ new class extends Component
     #[On('editar-cliente')]
     public function editar($id)
     {
+        Gate::authorize('gestionar-clientes');
+
         $this->cliente = Cliente::with('usuario')->findOrFail($id);
         $this->fill([
             'nombre' => $this->cliente->usuario->nombre,

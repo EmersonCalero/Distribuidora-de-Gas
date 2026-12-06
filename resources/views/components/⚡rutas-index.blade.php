@@ -5,6 +5,7 @@ use App\Models\RutaEntrega;
 use App\Services\RutaService;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -35,6 +36,8 @@ new class extends Component
 
     public function iniciar(int $id, RutaService $rutas)
     {
+        Gate::authorize('gestionar-rutas');
+
         $this->mensaje = $this->error = '';
 
         try {
@@ -50,6 +53,8 @@ new class extends Component
 
     public function completar(int $id, RutaService $rutas)
     {
+        Gate::authorize('gestionar-rutas');
+
         $this->mensaje = $this->error = '';
 
         try {

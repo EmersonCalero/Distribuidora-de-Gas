@@ -19,7 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->api(prepend: [ForceJsonResponse::class]);
         // Quien ya inició sesión y entra a /login va directo al panel
-        $middleware->redirectUsersTo('/clientes');
+        $middleware->redirectUsersTo(fn () => auth()->user()?->can('gestionar-clientes') ? '/clientes' : '/stock');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // La API siempre responde errores en JSON

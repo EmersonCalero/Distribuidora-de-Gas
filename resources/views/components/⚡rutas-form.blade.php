@@ -5,6 +5,7 @@ use App\Models\RutaEntrega;
 use App\Models\Vehiculo;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 
 new class extends Component
@@ -40,6 +41,8 @@ new class extends Component
     #[On('editar-ruta')]
     public function editar($id)
     {
+        Gate::authorize('gestionar-rutas');
+
         $this->ruta = RutaEntrega::findOrFail($id);
         $this->fill([
             'vehiculo_id' => $this->ruta->vehiculo_id ?? '',
@@ -51,6 +54,8 @@ new class extends Component
 
     public function guardar()
     {
+        Gate::authorize('gestionar-rutas');
+
         $datos = $this->validate();
 
         if ($this->ruta->estado !== 'planificada') {

@@ -19,6 +19,8 @@ new class extends Component
     @livewire('proveedores-index')
 @endsection
 
+@can('gestionar-proveedores')
 @section('formulario')
     @livewire('proveedores-form')
 @endsection
+@endcan

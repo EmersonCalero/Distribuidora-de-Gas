@@ -4,6 +4,7 @@ use App\Exceptions\ReglaNegocioException;
 use App\Models\Pedido;
 use App\Services\RutaService;
 use Livewire\Attributes\On;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 
 new class extends Component
@@ -18,6 +19,8 @@ new class extends Component
 
     public function asignar(int $id, RutaService $rutas)
     {
+        Gate::authorize('gestionar-rutas');
+
         $this->mensaje = $this->error = '';
 
         try {
@@ -37,6 +40,8 @@ new class extends Component
 
     public function asignarTodos(RutaService $rutas)
     {
+        Gate::authorize('gestionar-rutas');
+
         $this->mensaje = $this->error = '';
         $hechos = 0;
 

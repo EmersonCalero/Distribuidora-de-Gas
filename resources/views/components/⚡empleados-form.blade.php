@@ -6,6 +6,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 
 new class extends Component
@@ -78,6 +79,8 @@ new class extends Component
 
     public function guardar()
     {
+        Gate::authorize('gestionar-empleados');
+
         $datos = $this->validate();
 
         // Los campos opcionales vacíos se guardan como NULL
@@ -125,6 +128,8 @@ new class extends Component
     #[On('editar-empleado')]
     public function editar($id)
     {
+        Gate::authorize('gestionar-empleados');
+
         $this->registro = Empleado::with('usuario')->findOrFail($id);
         $this->fill([
             'nombre' => $this->registro->usuario->nombre,

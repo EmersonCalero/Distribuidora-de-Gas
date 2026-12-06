@@ -65,8 +65,20 @@ Iniciar sesión no da permiso para todo: cada acción se valida con un Gate (`ap
 
 | Acción | admin | almacenero |
 |---|---|---|
-| Ver listados y kardex | Sí | Sí |
+| Ver listados de stock, compras y balones | Sí | Sí |
+| Ver kardex | Sí | Sí |
 | Registrar compras y movimientos de stock | Sí | Sí |
 | Crear, editar y eliminar balones | Sí | No (403) |
+| Clientes: ver, crear, editar, eliminar | Sí | No (403) |
+| Pedidos: ver, crear, editar, confirmar, cancelar | Sí | No (403) |
+| Rutas: ver, crear, asignar, iniciar, completar | Sí | No (403) |
+| Entregas: ver el listado | Sí | Sí |
+| Entregas: registrar | Sí | No (403) |
+| Proveedores: ver la lista | Sí | Sí |
+| Proveedores: crear, editar, eliminar | Sí | No (403) |
+| Almacenes | Sí | Sí |
+| Vehículos, empleados y usuarios | Sí | No (403) |
 
-Usuarios de prueba: `admin@distribuidora.test` (admin) y `almacenero@distribuidora.test` (almacenero), creados con `php artisan db:seed --class=UsuarioSeeder`.
+El almacenero entra directo a Stock; los módulos que no le corresponden no aparecen en su menú y, si escribe la dirección a mano, recibe 403.
+
+Usuarios de prueba: `admin@distribuidora.test` (admin) y `almacenero@distribuidora.test` (almacenero), creados con `php artisan db:seed` y `php artisan db:seed --class=UsuarioSeeder`.

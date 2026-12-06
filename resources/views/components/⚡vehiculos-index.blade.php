@@ -3,6 +3,7 @@
 use App\Models\Vehiculo;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -50,6 +51,8 @@ new class extends Component
 
     public function eliminar($id)
     {
+        Gate::authorize('gestionar-vehiculos');
+
         $this->reset(['mensaje', 'error']);
 
         $registro = Vehiculo::findOrFail($id);

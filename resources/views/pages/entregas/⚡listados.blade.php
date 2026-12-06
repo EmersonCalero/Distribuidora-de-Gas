@@ -19,6 +19,8 @@ new class extends Component
     @livewire('entregas-index')
 @endsection
 
+@can('registrar-entregas')
 @section('formulario')
     @livewire('entregas-form')
 @endsection
+@endcan

@@ -3,6 +3,7 @@
 use App\Models\Proveedor;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -49,6 +50,8 @@ new class extends Component
 
     public function eliminar($id)
     {
+        Gate::authorize('gestionar-proveedores');
+
         $this->reset(['mensaje', 'error']);
 
         $registro = Proveedor::findOrFail($id);
@@ -97,6 +100,7 @@ new class extends Component
                     <td class="p-2">{{ $r->telefono }}</td>
                     <td class="p-2">{{ $r->direccion }}</td>
                     <td class="p-2">
+                        @can('gestionar-proveedores')
                         <button type="button"
                                 wire:click="$dispatch('editar-proveedor', { id: {{ $r->id }} })"
                                 class="rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700">
@@ -108,6 +112,7 @@ new class extends Component
                                 class="rounded bg-red-600 px-3 py-1 text-sm text-white hover:bg-red-700">
                             Eliminar
                         </button>
+                        @endcan
                     </td>
                 </tr>
             @empty

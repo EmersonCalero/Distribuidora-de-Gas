@@ -3,6 +3,7 @@
 use App\Models\Cliente;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -76,6 +77,8 @@ new class extends Component
     // Elimina un cliente solo si nunca hizo pedidos (RN-09: el historial no se borra)
     public function eliminar($id)
     {
+        Gate::authorize('gestionar-clientes');
+
         $this->reset(['mensaje', 'error']);
 
         $cliente = Cliente::with('usuario')->withCount('pedidos')->findOrFail($id);

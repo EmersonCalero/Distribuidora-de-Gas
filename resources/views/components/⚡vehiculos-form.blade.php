@@ -3,6 +3,7 @@
 use App\Models\Vehiculo;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 
 new class extends Component
@@ -54,6 +55,8 @@ new class extends Component
 
     public function guardar()
     {
+        Gate::authorize('gestionar-vehiculos');
+
         $datos = $this->validate();
 
         if ($this->registro) {
@@ -86,6 +89,8 @@ new class extends Component
     #[On('editar-vehiculo')]
     public function editar($id)
     {
+        Gate::authorize('gestionar-vehiculos');
+
         $this->registro = Vehiculo::findOrFail($id);
         $this->fill([
             'placa' => $this->registro->placa,

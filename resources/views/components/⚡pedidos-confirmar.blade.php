@@ -7,6 +7,7 @@ use App\Models\StockBalon;
 use App\Models\User;
 use App\Services\PedidoService;
 use Livewire\Attributes\On;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 
 new class extends Component
@@ -30,6 +31,8 @@ new class extends Component
 
     public function confirmar(PedidoService $pedidos)
     {
+        Gate::authorize('gestionar-pedidos');
+
         $this->validate(
             ['almacen_id' => ['required', 'exists:almacenes,id']],
             ['almacen_id.required' => 'Elige el almacén del que saldrán los balones.']

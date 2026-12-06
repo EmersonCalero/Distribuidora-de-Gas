@@ -5,6 +5,7 @@ use App\Models\Pedido;
 use App\Services\PedidoService;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -44,6 +45,8 @@ new class extends Component
 
     public function cancelar(int $id, PedidoService $pedidos)
     {
+        Gate::authorize('gestionar-pedidos');
+
         try {
             $pedidos->cancelar(Pedido::findOrFail($id));
         } catch (ReglaNegocioException $e) {

@@ -3,6 +3,7 @@
 use App\Models\Empleado;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -53,6 +54,8 @@ new class extends Component
 
     public function eliminar($id)
     {
+        Gate::authorize('gestionar-empleados');
+
         $this->reset(['mensaje', 'error']);
 
         $registro = Empleado::findOrFail($id);

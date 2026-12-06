@@ -3,6 +3,7 @@
 use App\Models\Proveedor;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 
 new class extends Component
@@ -51,6 +52,8 @@ new class extends Component
 
     public function guardar()
     {
+        Gate::authorize('gestionar-proveedores');
+
         $datos = $this->validate();
 
         if ($this->registro) {
@@ -83,6 +86,8 @@ new class extends Component
     #[On('editar-proveedor')]
     public function editar($id)
     {
+        Gate::authorize('gestionar-proveedores');
+
         $this->registro = Proveedor::findOrFail($id);
         $this->fill([
             'ruc' => $this->registro->ruc,

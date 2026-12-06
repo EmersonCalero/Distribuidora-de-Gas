@@ -33,7 +33,7 @@ new class extends Component
             RateLimiter::clear($clave);
             session()->regenerate();
 
-            return redirect()->route('clientes.index');
+            return redirect()->route(auth()->user()->can('gestionar-clientes') ? 'clientes.index' : 'stock.index');
         }
 
         RateLimiter::hit($clave, 60);
