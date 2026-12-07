@@ -1,67 +1,92 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Distribuidora de Gas - Quillabamba
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistema web para una distribuidora de balones de gas con dos almacenes en Quillabamba (Cusco): pedidos por teléfono,
+caja (efectivo, Yape/Plin, vale FISE), rutas de reparto en moto, entregas desde el celular del repartidor,
+stock por almacén con kardex, compras a proveedores y una API REST.
 
-## About Laravel
+Proyecto final del curso **SIS047 Desarrollo de Software I**, Universidad Andina del Cusco, Campus Quillabamba.
+Docente: Mgtr. Redy Demetrio Delgado Sequeiros.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Integrantes:** Emerson Humberto Calero Ttito, Jefferson Santos Estrada Quispe y Aurelio Flores Lopez.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tecnologías
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.3 o superior, Laravel 13 y Livewire 4
+- MySQL (XAMPP) y Tailwind CSS 4 con Vite
+- Node.js 20 o superior y Composer
 
-## Learning Laravel
+## Instalación
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+1. Clonar el repositorio y entrar a la carpeta:
+   ```bash
+   git clone -b livewire https://github.com/EmersonCalero/Distribuidora-de-Gas.git distribuidora-gas
+   cd distribuidora-gas
+   ```
+2. Instalar dependencias:
+   ```bash
+   composer install
+   npm install
+   ```
+3. Crear el archivo de entorno y la llave de la app:
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+4. En phpMyAdmin crear la base `db_distribuidoras_gas` (utf8mb4) y en `.env` poner:
+   ```env
+   APP_LOCALE=es
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=db_distribuidoras_gas
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+5. Crear las tablas y las cuentas de prueba:
+   ```bash
+   php artisan migrate
+   php artisan db:seed
+   ```
+6. Importar `Datos_prueba_distribuidora_gas.sql` en phpMyAdmin (balones, almacenes, calles, clientes, empleados,
+   motos, pedidos y stock de ejemplo; los datos personales son ficticios).
+7. Compilar los estilos y levantar el servidor:
+   ```bash
+   npm run build
+   php artisan serve
+   ```
+   Abrir `http://localhost:8000`.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Cuentas de prueba
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+`php artisan db:seed` crea una cuenta por rol: `admin@distribuidora.test`, `almacenero@distribuidora.test`,
+`vendedora@distribuidora.test` y `repartidor@distribuidora.test`. Las contraseñas de prueba están en
+`database/seeders`; **cámbialas antes de usar el sistema**:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan tinker
+>>> $u = App\Models\User::where('email', 'admin@distribuidora.test')->first();
+>>> $u->update(['email' => 'nuevo@correo.pe', 'password' => 'NuevaClave']);
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Las contraseñas reales no se guardan en el repositorio.
 
-## Contributing
+## Estructura
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-
+| Carpeta | Qué hay |
+|---|---|
+| `resources/views/components` | Componentes Livewire de cada módulo (formulario y listado) |
+| `resources/views/pages` | Páginas de cada módulo |
+| `app/Services` | Reglas de negocio con transacciones: pedidos, caja, rutas, entregas, stock y compras |
+| `app/Http/Requests` | Validaciones |
+| `app/Http/Controllers/Api` y `routes/api.php` | API REST (respuestas JSON) |
+| `config/permisos.php` | Qué rol o persona puede usar cada botón |
+| `database/migrations` | Tablas con sus claves foráneas |
 
 ## Autorización por roles
 
 Iniciar sesión no da permiso para todo: cada acción se valida con un Gate (`app/Providers/AppServiceProvider.php`).
 `Gate::authorize(...)` en el servidor es la barrera real (responde 403); `@can` solo oculta botones.
+Los permisos de cada botón se cambian en `config/permisos.php`, por rol o por persona.
 
 Roles: **admin** (dueño), **almacenero**, **vendedora** (recepcionista: atención al cliente y caja) y **repartidor**.
 
@@ -99,6 +124,7 @@ en **Empleados**. El almacenero lleva el stock de los dos almacenes.
 | Motos, empleados y usuarios | Sí | No (403) | No (403) | No (403) |
 
 Cada rol entra a su módulo: admin a Clientes, vendedora a Pedidos, repartidor a Rutas y almacenero a Stock.
+
 Los módulos que no le corresponden no aparecen en su menú y, si escribe la dirección a mano, recibe 403.
 
 El cobro que registra el repartidor queda **por verificar**: solo cuenta para el saldo cuando la vendedora lo verifica en Caja
@@ -112,18 +138,6 @@ El reparto a casas y negocios se hace en **motos lineales** (la mayoría Wanxin)
 - Si la ruta tiene más carga, el repartidor hace varios viajes al almacén: la ruta muestra, por ejemplo, "3 de 10 kg + 1 de 45 kg · 3 viajes".
 - Al planificar la ruta, al elegir el repartidor se pone su moto; si no se elige moto, al iniciar la ruta sale en la suya.
 - La placa acepta los formatos de moto del Perú: `4521-1X`, `AB-1234` y el nuevo `ABC-1234`.
-
-## Datos y cuentas
-
-Los datos de la empresa no están en el código: se cargan importando `Datos_prueba_distribuidora_gas.sql` en phpMyAdmin
-y después se registran desde el sistema.
-
-1. `php artisan migrate`
-2. `php artisan db:seed --class=UsuarioSeeder` (crea una cuenta de prueba por rol si aún no existe ninguna de ese rol)
-3. Importar `Datos_prueba_distribuidora_gas.sql` en phpMyAdmin (también vincula la vendedora y el repartidor con su ficha de empleado)
-
-Cuentas de prueba (contraseña `password`; cámbiala con tinker): `almacenero@distribuidora.test`, `vendedora@distribuidora.test`
-y `repartidor@distribuidora.test`. Si la base está vacía, `php artisan db:seed` crea además `admin@distribuidora.test`.
 
 ## Uso desde el celular (repartidores)
 
