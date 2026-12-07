@@ -33,7 +33,7 @@ new class extends Component
 
     public function with(): array
     {
-        $consulta = Empleado::query()->with('usuario');
+        $consulta = Empleado::query()->with(['usuario', 'almacen']);
 
         // El OR va agrupado para no romper otros filtros
         if ($this->buscar) {
@@ -96,7 +96,7 @@ new class extends Component
         <p class="rounded bg-red-100 px-3 py-2 text-red-700">{{ $error }}</p>
     @endif
 
-    <table class="w-full text-left bg-white rounded">
+    <div class="overflow-x-auto"><table class="w-full text-left bg-white rounded">
         <thead>
             <tr class="bg-gray-200">
                 <th class="p-2">Empleado</th>
@@ -110,7 +110,7 @@ new class extends Component
             @forelse ($registros as $r)
                 <tr wire:key="empleado-{{ $r->id }}" class="border-b {{ $r->activo ? '' : 'opacity-50' }}">
                     <td class="p-2">{{ $r->usuario->apellido }}, {{ $r->usuario->nombre }}<div class="text-xs text-gray-500">DNI {{ $r->usuario->dni }}</div></td>
-                    <td class="p-2">{{ $r->cargo }}</td>
+                    <td class="p-2">{{ $r->cargo }}<div class="text-xs text-sky-800">{{ $r->almacen?->nombreCorto() ?? 'Ambas sedes' }}</div></td>
                     <td class="p-2"><span class="capitalize">{{ $r->turno === 'manana' ? 'mañana' : $r->turno }}</span></td>
                     <td class="p-2">{{ substr($r->hora_ingreso, 0, 5) }} - {{ substr($r->hora_salida, 0, 5) }}</td>
                     <td class="p-2">
@@ -133,7 +133,7 @@ new class extends Component
                 </tr>
             @endforelse
         </tbody>
-    </table>
+    </table></div>
 
     {{ $registros->links() }}
 </div>

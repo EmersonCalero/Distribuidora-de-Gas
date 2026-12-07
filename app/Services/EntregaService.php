@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 
 class EntregaService
 {
-    public function __construct(private StockService $stock)
+    public function __construct(private StockService $stock, private CajaService $caja)
     {
     }
 
@@ -62,6 +62,19 @@ class EntregaService
 
             $pedido->update(['estado' => 'entregado']);
             $ruta->increment('pedidos_completados');
+
+            // Cobro en el domicilio: efectivo o Yape/Plin con captura. Si lo registra el repartidor,
+            // queda por verificar hasta que la recepcionista lo confirme en caja.
+            if (($d['monto_cobrado'] ?? 0) > 0 && filled($d['metodo_pago'] ?? null)) {
+                $this->caja->registrarPago($pedido, [
+                    'monto'       => $d['monto_cobrado'],
+                    'metodo'      => $d['metodo_pago'],
+                    'captura'     => $d['captura'] ?? null,
+                    'user_id'     => $d['user_id'],
+                    'estado'      => $d['estado_pago'] ?? 'por_verificar',
+                    'observacion' => 'Cobro en la entrega',
+                ]);
+            }
 
             return $entrega->load('pedido');
         });

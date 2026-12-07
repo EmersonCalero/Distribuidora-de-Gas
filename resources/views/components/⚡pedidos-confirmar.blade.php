@@ -19,7 +19,7 @@ new class extends Component
     public function abrir($id)
     {
         $this->pedido = Pedido::with(['balon', 'cliente.usuario'])->findOrFail($id);
-        $this->almacen_id = '';
+        $this->almacen_id = $this->pedido->almacen_id ?? '';   // por defecto, la sede que lo despacha
         $this->resetValidation();
     }
 
@@ -65,11 +65,11 @@ new class extends Component
 
 <div>
     @if ($pedido)
-        <div class="mb-4 ml-4 space-y-3 rounded-xl border-2 border-green-500 bg-white p-5 shadow">
+        <div class="mb-4 md:ml-4 space-y-3 rounded-xl border-2 border-green-500 bg-white p-5 shadow">
             <h2 class="text-lg font-bold">Confirmar pedido #{{ $pedido->id }}</h2>
             <p class="text-sm">
-                {{ $pedido->cantidad }} x {{ $pedido->balon->codigo }} para
-                {{ $pedido->cliente->usuario->nombre }} {{ $pedido->cliente->usuario->apellido }}
+                {{ $pedido->cantidad }} x balón {{ $pedido->balon->descripcion() }} para
+                {{ $pedido->cliente->nombreMostrar() }}
             </p>
 
             <select wire:model.live="almacen_id" class="w-full rounded border px-3 py-2">

@@ -12,6 +12,7 @@ new class extends Component
 
     public $codigo = '';
     public $marca = '';
+    public $tipo = 'standard';
     public $capacidad_kg = '';
     public $precio_venta = '0';
     public $estado = 'activo';
@@ -23,6 +24,7 @@ new class extends Component
         return [
             'codigo' => ['required', 'string', 'max:20', Rule::unique('balones', 'codigo')->ignore($id)],
             'marca' => ['required', 'string', 'max:100'],
+            'tipo' => ['required', Rule::in(['standard', 'premium'])],
             'capacidad_kg' => ['required', 'numeric', 'min:0.01', 'max:999.99'],
             'precio_venta' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'estado' => ['required', Rule::in(['activo', 'inactivo'])],
@@ -36,6 +38,7 @@ new class extends Component
             'codigo.unique' => 'Ya existe un balón con ese código.',
             'codigo.max' => 'El código admite como máximo 20 caracteres.',
             'marca.required' => 'La marca es obligatoria.',
+            'tipo.in' => 'El tipo debe ser standard o premium.',
             'capacidad_kg.required' => 'La capacidad es obligatoria.',
             'capacidad_kg.numeric' => 'La capacidad debe ser un número.',
             'capacidad_kg.min' => 'La capacidad debe ser mayor que 0.',
@@ -98,6 +101,7 @@ new class extends Component
         $this->fill([
             'codigo' => $this->registro->codigo,
             'marca' => $this->registro->marca,
+            'tipo' => $this->registro->tipo,
             'capacidad_kg' => $this->registro->capacidad_kg,
             'precio_venta' => $this->registro->precio_venta,
             'estado' => $this->registro->estado,
@@ -107,7 +111,7 @@ new class extends Component
 };
 ?>
 
-<div class="bg-white rounded-xl shadow p-5 ml-4">
+<div class="bg-white rounded-xl shadow p-5 md:ml-4">
     @if (session('ok'))
         <p class="mb-3 rounded bg-green-100 px-3 py-2 text-green-700">{{ session('ok') }}</p>
     @endif
@@ -125,6 +129,14 @@ new class extends Component
             <label for="marca" class="block text-sm font-medium">Marca</label>
             <input id="marca" type="text" wire:model.blur="marca" class="w-full border rounded px-3 py-2" x-on:blur="$el.value = $el.value.trim()">
             @error('marca') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
+        </div>
+        <div>
+            <label for="tipo" class="block text-sm font-medium">Tipo</label>
+            <select id="tipo" wire:model.live="tipo" class="w-full border rounded px-3 py-2">
+                <option value="standard">Standard</option>
+                <option value="premium">Premium</option>
+            </select>
+            @error('tipo') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
         <div>
             <label for="capacidad_kg" class="block text-sm font-medium">Capacidad (kg)</label>

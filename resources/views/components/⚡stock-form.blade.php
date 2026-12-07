@@ -102,13 +102,13 @@ new class extends Component
     {
         return [
             'almacenes' => Almacen::orderBy('nombre')->get(['id', 'nombre']),
-            'balones' => Balon::orderBy('codigo')->get(['id', 'codigo', 'marca']),
+            'balones' => Balon::orderBy('capacidad_kg')->orderBy('marca')->orderBy('tipo')->get(['id', 'codigo', 'marca', 'tipo', 'capacidad_kg']),
         ];
     }
 };
 ?>
 
-<div class="bg-white rounded-xl shadow p-5 ml-4">
+<div class="bg-white rounded-xl shadow p-5 md:ml-4">
     @if (session('ok'))
         <p class="mb-3 rounded bg-green-100 px-3 py-2 text-green-700">{{ session('ok') }}</p>
     @endif
@@ -137,7 +137,7 @@ new class extends Component
             <select wire:model.live="balon_id" class="w-full border rounded px-3 py-2">
                 <option value="">Elige un balón</option>
                 @foreach ($balones as $b)
-                    <option value="{{ $b->id }}">{{ $b->codigo }} - {{ $b->marca }}</option>
+                    <option value="{{ $b->id }}">{{ $b->descripcion() }} ({{ $b->codigo }})</option>
                 @endforeach
             </select>
             @error('balon_id') <p class="text-sm text-red-600">{{ $message }}</p> @enderror

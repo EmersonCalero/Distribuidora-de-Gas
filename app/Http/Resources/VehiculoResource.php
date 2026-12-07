@@ -15,6 +15,8 @@ class VehiculoResource extends JsonResource
             'marca'             => $this->marca,
             'modelo'            => $this->modelo,
             'capacidad_balones' => $this->capacidad_balones,
+            'almacen_id'        => $this->almacen_id,
+            'empleado_id'       => $this->empleado_id,
             'estado'            => $this->estado,
         ];
     }

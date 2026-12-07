@@ -17,6 +17,7 @@ new class extends Component
 
 @section('contenido')
     @livewire('almacenes-index')
+    @livewire('calles-zonas')
 @endsection
 
 @section('formulario')

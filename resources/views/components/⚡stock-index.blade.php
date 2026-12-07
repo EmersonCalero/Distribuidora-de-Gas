@@ -80,7 +80,7 @@ new class extends Component
             'stocks' => $stocks,
             'medicion' => $medicion,
             'almacenes' => Almacen::orderBy('nombre')->get(['id', 'nombre']),
-            'balones' => Balon::orderBy('codigo')->get(['id', 'codigo', 'marca']),
+            'balones' => Balon::orderBy('capacidad_kg')->orderBy('marca')->orderBy('tipo')->get(['id', 'codigo', 'marca', 'tipo', 'capacidad_kg']),
         ];
     }
 };
@@ -97,7 +97,7 @@ new class extends Component
         <select wire:model.live="balon_id" class="border rounded px-3 py-2 bg-white">
             <option value="">Todos los balones</option>
             @foreach ($balones as $b)
-                <option value="{{ $b->id }}">{{ $b->codigo }} - {{ $b->marca }}</option>
+                <option value="{{ $b->id }}">{{ $b->descripcion() }} ({{ $b->codigo }})</option>
             @endforeach
         </select>
         <select wire:model.live="nivel" class="col-span-2 border rounded px-3 py-2 bg-white">
@@ -122,7 +122,7 @@ new class extends Component
         Memoria: <strong>{{ $medicion['memoria'] }} MB</strong>
     </div>
 
-    <table class="w-full text-left bg-white rounded">
+    <div class="overflow-x-auto"><table class="w-full text-left bg-white rounded">
         <thead>
             <tr class="bg-gray-200">
                 <th class="p-2">Almacén</th>
@@ -137,7 +137,7 @@ new class extends Component
             @forelse ($stocks as $s)
                 <tr wire:key="stock-{{ $s->id }}" class="border-b">
                     <td class="p-2">{{ $s->almacen->nombre }}</td>
-                    <td class="p-2">{{ $s->balon->codigo }}</td>
+                    <td class="p-2">{{ $s->balon->descripcion() }}<div class="text-xs text-gray-500">{{ $s->balon->codigo }}</div></td>
                     <td class="p-2">
                         @php
                             $n = $s->stock_llenos;
@@ -159,7 +159,7 @@ new class extends Component
                 <tr><td colspan="6" class="p-2 text-center">Sin datos.</td></tr>
             @endforelse
         </tbody>
-    </table>
+    </table></div>
 
     @if ($paginar)
         {{ $stocks->links() }}

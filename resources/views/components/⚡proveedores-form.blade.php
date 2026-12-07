@@ -100,7 +100,7 @@ new class extends Component
 };
 ?>
 
-<div class="bg-white rounded-xl shadow p-5 ml-4">
+<div class="bg-white rounded-xl shadow p-5 md:ml-4">
     @if (session('ok'))
         <p class="mb-3 rounded bg-green-100 px-3 py-2 text-green-700">{{ session('ok') }}</p>
     @endif

@@ -13,6 +13,7 @@ class BalonRequest extends ApiRequest
         return [
             'codigo'       => [$r, 'string', 'max:20', Rule::unique('balones', 'codigo')->ignore($this->route('balon'))],
             'marca'        => [$r, 'string', 'max:100'],
+            'tipo'         => ['sometimes', Rule::in(['standard', 'premium'])],
             'capacidad_kg' => [$r, 'numeric', 'min:0.01', 'max:999.99'],
             'precio_venta' => ['sometimes', 'numeric', 'min:0', 'max:99999999.99'],
             'estado'       => ['sometimes', Rule::in(['activo', 'inactivo'])],

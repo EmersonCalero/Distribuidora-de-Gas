@@ -85,12 +85,12 @@ new class extends Component
     @if ($pendientes->isEmpty())
         <p class="text-sm text-gray-500">No hay pedidos confirmados sin ruta.</p>
     @else
-        <table class="w-full text-left text-sm">
+        <div class="overflow-x-auto"><table class="w-full text-left text-sm">
             <thead>
                 <tr class="bg-gray-200">
                     <th class="p-2">N°</th>
                     <th class="p-2">Cliente</th>
-                    <th class="p-2">Zona</th>
+                    <th class="p-2">Zona y sede</th>
                     <th class="p-2">Balones</th>
                     <th class="p-2"></th>
                 </tr>
@@ -100,13 +100,13 @@ new class extends Component
                     <tr wire:key="por-asignar-{{ $p->id }}" class="border-b">
                         <td class="p-2">{{ $p->id }}</td>
                         <td class="p-2">
-                            {{ $p->cliente->usuario->apellido }}, {{ $p->cliente->usuario->nombre }}
+                            <span class="font-medium">{{ $p->cliente->nombreMostrar() }}</span>
                             @if ($p->cliente->es_frecuente)
                                 <span class="ml-1 rounded bg-yellow-200 px-2 text-xs">Frecuente</span>
                             @endif
-                            <div class="text-xs text-gray-500">{{ $p->cliente->direccion }}</div>
+                            <div class="text-xs text-gray-500">{{ $p->direccion_entrega ?: $p->cliente->direccion }}</div>
                         </td>
-                        <td class="p-2">{{ $p->cliente->zona }}</td>
+                        <td class="p-2">{{ $p->cliente->zona }}<div class="text-xs text-sky-800">{{ $p->almacen?->nombreCorto() ?? 'Sin sede' }}</div></td>
                         <td class="p-2">{{ $p->cantidad }}</td>
                         <td class="p-2">
                             <button type="button" wire:click="asignar({{ $p->id }})"
@@ -115,6 +115,6 @@ new class extends Component
                     </tr>
                 @endforeach
             </tbody>
-        </table>
+        </table></div>
     @endif
 </div>

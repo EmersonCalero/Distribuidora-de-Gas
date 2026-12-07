@@ -14,6 +14,7 @@ class EmpleadoRequest extends ApiRequest
             'usuario_id'   => [$r, 'exists:usuarios,id', Rule::unique('empleados', 'usuario_id')->ignore($this->route('empleado'))],
             'turno'        => [$r, Rule::in(['manana', 'tarde', 'noche'])],
             'cargo'        => [$r, 'string', 'max:100'],
+            'almacen_id'   => ['sometimes', 'nullable', 'exists:almacenes,id'],
             'hora_ingreso' => [$r, 'date_format:H:i'],
             'hora_salida'  => [$r, 'date_format:H:i'],
             'activo'       => ['sometimes', 'boolean'],

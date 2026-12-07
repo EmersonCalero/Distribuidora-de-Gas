@@ -81,7 +81,7 @@ new class extends Component
         </select>
     </div>
 
-    <table class="w-full text-left bg-white rounded">
+    <div class="overflow-x-auto"><table class="w-full text-left bg-white rounded">
         <thead>
             <tr class="bg-gray-200">
                 <th class="p-2">Fecha</th>
@@ -98,7 +98,7 @@ new class extends Component
                 <tr wire:key="compra-{{ $c->id }}" class="border-b">
                     <td class="p-2">{{ $c->created_at->format('d/m/Y') }}</td>
                     <td class="p-2">{{ $c->proveedor->razon_social }}</td>
-                    <td class="p-2">{{ $c->balon->codigo }}</td>
+                    <td class="p-2">{{ $c->balon->descripcion() }}<div class="text-xs text-gray-500">{{ $c->balon->codigo }}</div></td>
                     <td class="p-2">{{ $c->almacen->nombre }}</td>
                     <td class="p-2">{{ $c->cantidad }}</td>
                     <td class="p-2">S/ {{ number_format($c->precio_unitario, 2) }}</td>
@@ -108,7 +108,7 @@ new class extends Component
                 <tr><td colspan="7" class="p-2 text-center">Sin datos.</td></tr>
             @endforelse
         </tbody>
-    </table>
+    </table></div>
 
     {{ $compras->links() }}
 </div>

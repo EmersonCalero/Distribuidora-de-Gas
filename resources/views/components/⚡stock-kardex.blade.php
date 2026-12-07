@@ -55,7 +55,7 @@ new class extends Component
         return [
             'filas' => $filas,
             'stockActual' => $stockActual,
-            'balones' => Balon::orderBy('codigo')->get(['id', 'codigo', 'marca']),
+            'balones' => Balon::orderBy('capacidad_kg')->orderBy('marca')->orderBy('tipo')->get(['id', 'codigo', 'marca', 'tipo', 'capacidad_kg']),
             'almacenes' => Almacen::orderBy('nombre')->get(['id', 'nombre']),
         ];
     }
@@ -69,7 +69,7 @@ new class extends Component
         <select wire:model.live="balon_id" class="border rounded px-3 py-2 bg-white">
             <option value="">Elige un balón</option>
             @foreach ($balones as $b)
-                <option value="{{ $b->id }}">{{ $b->codigo }} - {{ $b->marca }}</option>
+                <option value="{{ $b->id }}">{{ $b->descripcion() }} ({{ $b->codigo }})</option>
             @endforeach
         </select>
         <select wire:model.live="almacen_id" class="border rounded px-3 py-2 bg-white">
@@ -93,7 +93,7 @@ new class extends Component
             @endif
         </p>
 
-        <table class="w-full text-left bg-white rounded">
+        <div class="overflow-x-auto"><table class="w-full text-left bg-white rounded">
             <thead>
                 <tr class="bg-gray-200">
                     <th class="p-2">Fecha</th>
@@ -118,7 +118,7 @@ new class extends Component
                     <tr><td colspan="6" class="p-2 text-center">Sin movimientos.</td></tr>
                 @endforelse
             </tbody>
-        </table>
+        </table></div>
     @else
         <p class="text-sm text-gray-600">Elige balón y almacén para ver el kardex.</p>
     @endif

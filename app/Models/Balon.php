@@ -10,7 +10,7 @@ class Balon extends Model
 {
     protected $table = 'balones';
 
-    protected $fillable = ['codigo', 'marca', 'capacidad_kg', 'precio_venta', 'estado'];
+    protected $fillable = ['codigo', 'marca', 'tipo', 'capacidad_kg', 'precio_venta', 'estado'];
 
     protected $casts = ['capacidad_kg' => 'decimal:2', 'precio_venta' => 'decimal:2'];
 
@@ -22,6 +22,14 @@ class Balon extends Model
                 throw new \RuntimeException('RN-04: el balón tiene movimientos; cambie su estado a inactivo.');
             }
         });
+    }
+
+    // Nombre claro del balón: "45 kg Solgas Standard"
+    public function descripcion(): string
+    {
+        $kg = rtrim(rtrim(number_format((float) $this->capacidad_kg, 2, '.', ''), '0'), '.');
+
+        return trim($kg.' kg '.$this->marca.' '.ucfirst((string) $this->tipo));
     }
 
     public function almacenes(): BelongsToMany

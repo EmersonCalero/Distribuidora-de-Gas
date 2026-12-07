@@ -1,14 +1,57 @@
 -- ============================================================
--- Datos ficticios de prueba - db_distribuidoras_gas
--- Cómo usarlo: phpMyAdmin > base db_distribuidoras_gas > pestaña Importar > elegir este archivo > Importar.
--- (Usa DELETE en orden de dependencias para no chocar con las claves foráneas.)
--- ATENCIÓN: este script BORRA los datos de negocio actuales (clientes, pedidos, stock, etc.).
--- No toca la tabla `users` (tu usuario del login). Requiere que ya existan las tablas (php artisan migrate).
+-- Datos de la distribuidora de gas (Quillabamba, La Convención - Cusco)
+-- Los almacenes, los clientes y los repartos están solo dentro de la ciudad de Quillabamba
+-- (calles reales tomadas de Google Maps; los números de casa son ficticios).
+-- Dos sedes se reparten la ciudad en dos zonas, cada una con su recepcionista y dos repartidores:
+--   Zona 1 -> Almacén N°1 (Principal, Jr. Kiteni):     la mitad norte de la ciudad
+--   Zona 2 -> Almacén N°2 (Sucursal, Av. 25 de Julio): la mitad sur
+-- Cada calle pertenece a la zona del almacén que tiene más cerca.
+-- Cualquiera de las dos recepcionistas toma el pedido; lo despacha la sede de la zona del cliente.
+-- Base: db_distribuidoras_gas
+--
+-- Cómo usarlo:
+--   1) php artisan migrate                       (crea las tablas y columnas nuevas)
+--   2) Cuentas de login: php artisan db:seed --class=UsuarioSeeder, o las del README con tinker
+--   3) phpMyAdmin > db_distribuidoras_gas > Importar > este archivo > Importar
+--
+-- ATENCIÓN: BORRA los datos de negocio actuales (clientes, pedidos, caja, stock, etc.)
+-- y los reemplaza por estos. No borra las cuentas de login (`users`): solo vincula la
+-- vendedora y el repartidor con su ficha de empleado.
+-- Los nombres, DNI, RUC, teléfonos y placas son ficticios.
+-- Las fechas son relativas al día en que se importa (hoy, hace 3 días, etc.).
 -- ============================================================
 SET NAMES utf8mb4;
-SET FOREIGN_KEY_CHECKS = 0;
-SET @u = (SELECT MIN(id) FROM users);
 
+-- Cuentas de login que firman los movimientos y cobros (si falta un rol, se usa el admin)
+SET @admin = COALESCE((SELECT MIN(id) FROM users WHERE rol = 'admin'), (SELECT MIN(id) FROM users));
+SET @vend1 = COALESCE((SELECT MIN(id) FROM users WHERE email = 'rosmery@recepcion.distribuidora.pe'),
+                      (SELECT MIN(id) FROM users WHERE rol = 'vendedora'), @admin);
+SET @vend2 = COALESCE((SELECT MIN(id) FROM users WHERE email = 'milagros@recepcion.distribuidora.pe'), @vend1);
+SET @rep1  = COALESCE((SELECT MIN(id) FROM users WHERE email = 'aurelio@repartidor.distribuidora.pe'),
+                      (SELECT MIN(id) FROM users WHERE rol = 'repartidor'), @admin);
+SET @rep2  = COALESCE((SELECT MIN(id) FROM users WHERE email = 'wilber@repartidor.distribuidora.pe'), @rep1);
+SET @alm   = COALESCE((SELECT MIN(id) FROM users WHERE rol = 'almacenero'), @admin);
+
+-- Fechas relativas
+SET @d30 = DATE_SUB(CURDATE(), INTERVAL 30 DAY);
+SET @d17 = DATE_SUB(CURDATE(), INTERVAL 17 DAY);
+SET @d10 = DATE_SUB(CURDATE(), INTERVAL 10 DAY);
+SET @d3  = DATE_SUB(CURDATE(), INTERVAL 3 DAY);
+SET @d2  = DATE_SUB(CURDATE(), INTERVAL 2 DAY);
+SET @d1  = DATE_SUB(CURDATE(), INTERVAL 1 DAY);
+SET @hoy = CURDATE();
+SET @man = DATE_ADD(CURDATE(), INTERVAL 1 DAY);
+SET @sab = DATE_ADD(CURDATE(), INTERVAL 2 DAY);
+
+-- ------------------------------------------------------------
+-- Limpieza (en orden de dependencias)
+-- ------------------------------------------------------------
+SET FOREIGN_KEY_CHECKS = 0;
+
+UPDATE users SET empleado_id = NULL;
+
+DELETE FROM calles;
+DELETE FROM pagos;
 DELETE FROM entregas;
 DELETE FROM movimientos_stock;
 DELETE FROM pedidos;
@@ -22,6 +65,9 @@ DELETE FROM proveedores;
 DELETE FROM vehiculos;
 DELETE FROM almacenes;
 DELETE FROM balones;
+
+ALTER TABLE calles AUTO_INCREMENT = 1;
+ALTER TABLE pagos AUTO_INCREMENT = 1;
 ALTER TABLE entregas AUTO_INCREMENT = 1;
 ALTER TABLE movimientos_stock AUTO_INCREMENT = 1;
 ALTER TABLE pedidos AUTO_INCREMENT = 1;
@@ -38,142 +84,349 @@ ALTER TABLE balones AUTO_INCREMENT = 1;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
-INSERT INTO usuarios (nombre, apellido, dni, telefono, direccion, genero, fecha_nacimiento, email, created_at, updated_at) VALUES
-('Carmen', 'Huamán Quispe', '70000001', '900000001', 'Av. Sol 120', 'F', '1985-03-12', 'carmen.huaman@ejemplo.test', NOW(), NOW()),
-('Pedro', 'Condori Mamani', '70000002', '900000002', 'Calle Mercaderes 45', 'M', '1979-07-21', 'pedro.condori@ejemplo.test', NOW(), NOW()),
-('Rosa', 'Vargas Cusi', '70000003', '900000003', 'Jr. Ayacucho 310', 'F', '1990-11-02', 'rosa.vargas@ejemplo.test', NOW(), NOW()),
-('Jorge', 'Ccori Apaza', '70000004', '900000004', 'Av. Industrial 800', 'M', '1975-01-30', 'jorge.ccori@ejemplo.test', NOW(), NOW()),
-('Elena', 'Salas Puma', '70000005', '900000005', 'Calle Tullumayo 22', 'F', '1988-05-17', 'elena.salas@ejemplo.test', NOW(), NOW()),
-('Mario', 'Paucar Huallpa', '70000006', '900000006', 'Av. Grau 560', 'M', '1982-09-09', 'mario.paucar@ejemplo.test', NOW(), NOW()),
-('Julia', 'Mendoza Rojas', '70000007', '900000007', 'Jr. Cusco 77', 'F', '1993-12-25', 'julia.mendoza@ejemplo.test', NOW(), NOW()),
-('Hugo', 'Ttito Layme', '70000008', '900000008', 'Calle Plateros 15', 'M', '1971-04-04', 'hugo.ttito@ejemplo.test', NOW(), NOW()),
-('Ana', 'Cusihuamán Pillco', '70000009', '900000009', 'Av. Los Incas 902', 'F', '1996-08-14', 'ana.cusihuaman@ejemplo.test', NOW(), NOW()),
-('Diego', 'Flores Ancco', '70000010', '900000010', 'Calle Belén 33', 'M', '2000-02-28', 'diego.flores@ejemplo.test', NOW(), NOW()),
-('Luis', 'Ramos Soto', '70000011', '900000011', 'Jr. Lima 410', 'M', '1992-06-06', 'luis.ramos@ejemplo.test', NOW(), NOW()),
-('Carlos', 'Quispe Torres', '70000012', '900000012', 'Av. Perú 205', 'M', '1989-10-10', 'carlos.quispe@ejemplo.test', NOW(), NOW()),
-('Marcos', 'Huamán Lazo', '70000013', '900000013', 'Calle Unión 88', 'M', '1994-03-19', 'marcos.huaman@ejemplo.test', NOW(), NOW()),
-('Sandra', 'López Vera', '70000014', '900000014', 'Jr. Arequipa 150', 'F', '1991-07-07', 'sandra.lopez@ejemplo.test', NOW(), NOW()),
-('Paola', 'Ríos Ccama', '70000015', '900000015', 'Av. Tacna 64', 'F', '1987-01-15', 'paola.rios@ejemplo.test', NOW(), NOW()),
-('Raúl', 'Mora Chávez', '70000016', '900000016', 'Jr. Puno 270', 'M', '1983-11-23', 'raul.mora@ejemplo.test', NOW(), NOW());
+-- ------------------------------------------------------------
+-- Almacenes (sedes) y zonas de la ciudad que atiende cada una
+-- ------------------------------------------------------------
+INSERT INTO almacenes (id, nombre, direccion, capacidad, zonas, latitud, longitud, created_at, updated_at) VALUES
+(1, 'Almacén N°1 - Jr. Kiteni (Principal)', 'Jr. Kiteni s/n, Quillabamba', 1500, 'Zona 1', -12.8585513, -72.6949548, NOW(), NOW()),
+(2, 'Almacén N°2 - Av. 25 de Julio (Sucursal)', 'Av. 25 de Julio s/n, Quillabamba', 800, 'Zona 2', -12.8701619, -72.6942027, NOW(), NOW());
 
-INSERT INTO clientes (usuario_id, tipo_cliente, ruc, es_frecuente, zona, direccion, dia_compra_habitual, notas, activo, created_at, updated_at) VALUES
-(1, 'residencial', NULL, 1, 'Centro', 'Av. Sol 120', 'Lunes', 'Prefiere entrega por la mañana', 1, NOW(), NOW()),
-(2, 'comercial', '20601234567', 0, 'Centro', 'Calle Mercaderes 45', 'Viernes', 'Restaurante: pide balones grandes', 1, NOW(), NOW()),
-(3, 'residencial', NULL, 0, 'Norte', 'Jr. Ayacucho 310', NULL, NULL, 1, NOW(), NOW()),
-(4, 'industrial', '20601234568', 1, 'Sur', 'Av. Industrial 800', 'Miércoles', 'Panadería industrial', 1, NOW(), NOW()),
-(5, 'residencial', NULL, 0, 'Centro', 'Calle Tullumayo 22', NULL, NULL, 1, NOW(), NOW()),
-(6, 'comercial', NULL, 0, 'Norte', 'Av. Grau 560', 'Martes', 'Tienda de abarrotes', 1, NOW(), NOW()),
-(7, 'residencial', NULL, 0, 'Sur', 'Jr. Cusco 77', NULL, 'Cliente inactivo (se mudó)', 0, NOW(), NOW()),
-(8, 'residencial', NULL, 0, 'Centro', 'Calle Plateros 15', NULL, NULL, 1, NOW(), NOW()),
-(9, 'residencial', NULL, 1, 'Norte', 'Av. Los Incas 902', 'Sábado', NULL, 1, NOW(), NOW()),
-(10, 'residencial', NULL, 0, 'Sur', 'Calle Belén 33', NULL, 'Cliente sin pedidos (sirve para probar Eliminar)', 1, NOW(), NOW());
+-- ------------------------------------------------------------
+-- Balones: Solgas y Mas Gas, línea premium y standard, de 10 kg y 45 kg
+-- (precios de venta al público con IGV incluido)
+-- ------------------------------------------------------------
+INSERT INTO balones (id, codigo, marca, tipo, capacidad_kg, precio_venta, estado, created_at, updated_at) VALUES
+(1, 'SOL-10P', 'Solgas',  'premium',  10.00,  70.00, 'activo', NOW(), NOW()),
+(2, 'SOL-10S', 'Solgas',  'standard', 10.00,  65.00, 'activo', NOW(), NOW()),
+(3, 'MAS-10P', 'Mas Gas', 'premium',  10.00,  70.00, 'activo', NOW(), NOW()),
+(4, 'MAS-10S', 'Mas Gas', 'standard', 10.00,  65.00, 'activo', NOW(), NOW()),
+(5, 'SOL-45P', 'Solgas',  'premium',  45.00, 250.00, 'activo', NOW(), NOW()),
+(6, 'SOL-45S', 'Solgas',  'standard', 45.00, 235.00, 'activo', NOW(), NOW()),
+(7, 'MAS-45P', 'Mas Gas', 'premium',  45.00, 250.00, 'activo', NOW(), NOW()),
+(8, 'MAS-45S', 'Mas Gas', 'standard', 45.00, 235.00, 'activo', NOW(), NOW());
 
-INSERT INTO empleados (usuario_id, turno, cargo, hora_ingreso, hora_salida, activo, created_at, updated_at) VALUES
-(11, 'manana', 'Vendedor', '08:00:00', '16:00:00', 1, NOW(), NOW()),
-(12, 'manana', 'Repartidor', '08:00:00', '16:00:00', 1, NOW(), NOW()),
-(13, 'tarde', 'Repartidor', '14:00:00', '22:00:00', 1, NOW(), NOW()),
-(14, 'tarde', 'Vendedor', '14:00:00', '22:00:00', 1, NOW(), NOW());
+-- ------------------------------------------------------------
+-- Calles de Quillabamba (ubicación tomada de Google Maps). Cada calle pertenece a la zona
+-- del almacén más cercano. Con esto el sistema detecta la zona, y la sede, al escribir la
+-- dirección; si la calle es nueva, la ubica en OpenStreetMap y la agrega sola.
+-- ------------------------------------------------------------
+INSERT INTO calles (nombre, zona, latitud, longitud, created_at, updated_at) VALUES
+('Jr. Kiteni', 'Zona 1', -12.8585513, -72.6949548, NOW(), NOW()),
+('Av. Ricardo Palma', 'Zona 1', -12.8594086, -72.696256, NOW(), NOW()),
+('Jr. Quillabamba', 'Zona 1', -12.8608668, -72.6940813, NOW(), NOW()),
+('Jr. Martín Pío Concha', 'Zona 1', -12.8611589, -72.6929039, NOW(), NOW()),
+('Jr. Dos de Mayo', 'Zona 1', -12.8620551, -72.6945187, NOW(), NOW()),
+('Jr. 2 de Mayo', 'Zona 1', -12.8620551, -72.6945187, NOW(), NOW()),
+('Jr. Espinar', 'Zona 1', -12.8634132, -72.6936136, NOW(), NOW()),
+('Jr. Libertad', 'Zona 1', -12.8635867, -72.6918226, NOW(), NOW()),
+('Av. Bolognesi', 'Zona 1', -12.8640055, -72.6945856, NOW(), NOW()),
+('Av. General Gamarra', 'Zona 1', -12.8629677, -72.6913917, NOW(), NOW()),
+('Jr. San Martín', 'Zona 2', -12.8651181, -72.6941662, NOW(), NOW()),
+('Av. Miguel Grau', 'Zona 2', -12.8651748, -72.6948531, NOW(), NOW()),
+('Jr. Vilcanota', 'Zona 2', -12.8678361, -72.6896639, NOW(), NOW()),
+('Jr. Cahuide', 'Zona 2', -12.8678236, -72.6893555, NOW(), NOW()),
+('Jr. Puno', 'Zona 2', -12.8669665, -72.6913706, NOW(), NOW()),
+('Av. 25 de Julio', 'Zona 2', -12.8701619, -72.6942027, NOW(), NOW()),
+('Jr. Sambaray', 'Zona 2', -12.8723954, -72.6909908, NOW(), NOW()),
+('Jr. Tacna', 'Zona 2', -12.879266, -72.6894709, NOW(), NOW()),
+('Confraternidad', 'Zona 2', -12.8740998, -72.6917338, NOW(), NOW());
 
-INSERT INTO proveedores (ruc, razon_social, telefono, direccion, created_at, updated_at) VALUES
-('20100000011', 'Gasol Perú SAC', '910000001', 'Parque Industrial Lote 4, Cusco', NOW(), NOW()),
-('20100000012', 'Andina Gas EIRL', '910000002', 'Av. Los Pinos 500, Cusco', NOW(), NOW()),
-('20100000013', 'Proveedor sin compras SAC', '910000003', 'Jr. Nuevo 10, Cusco', NOW(), NOW());
+-- ------------------------------------------------------------
+-- Proveedores (plantas envasadoras / mayoristas en Cusco)
+-- ------------------------------------------------------------
+INSERT INTO proveedores (id, ruc, razon_social, telefono, direccion, created_at, updated_at) VALUES
+(1, '20100000011', 'Solgas - Planta Envasadora Cusco', '984000001', 'Parque Industrial, Wanchaq - Cusco', NOW(), NOW()),
+(2, '20100000022', 'Mas Gas - Distribuidor Mayorista Cusco', '984000002', 'Av. Huayruropata 1520, Wanchaq - Cusco', NOW(), NOW());
 
-INSERT INTO vehiculos (placa, marca, modelo, capacidad_balones, estado, created_at, updated_at) VALUES
-('ABC-101', 'Hyundai', 'H100', 40, 'disponible', NOW(), NOW()),
-('DEF-202', 'Toyota', 'Hilux', 60, 'en_ruta', NOW(), NOW()),
-('GHI-303', 'Kia', 'K2700', 80, 'mantenimiento', NOW(), NOW());
+-- ------------------------------------------------------------
+-- Personas: empleados (1-7) y clientes (8-19)
+-- ------------------------------------------------------------
+INSERT INTO usuarios (id, nombre, apellido, dni, telefono, direccion, genero, fecha_nacimiento, email, created_at, updated_at) VALUES
+(1,  'Rosmery', 'Quispe Huamán',   '45871236', '974512368', 'Jr. San Martín 140, Quillabamba', 'F', '1996-04-18', 'rosmery.quispe@ejemplo.test', NOW(), NOW()),
+(2,  'Milagros', 'Tupa Ccori',     '46598731', '965412378', 'Jr. Puno 210, Quillabamba',       'F', '1998-02-09', 'milagros.tupa@ejemplo.test', NOW(), NOW()),
+(3,  'Aurelio', 'Ccahuana Puma',   '46231578', '958741236', 'Jr. Vilcanota 215, Quillabamba',  'M', '1990-09-02', 'aurelio.ccahuana@ejemplo.test', NOW(), NOW()),
+(4,  'Edwin',   'Huallpa Condori', '47125896', '951236874', 'Jr. Dos de Mayo 118, Quillabamba', 'M', '1993-01-27', 'edwin.huallpa@ejemplo.test', NOW(), NOW()),
+(5,  'Wilber',  'Choque Ayma',     '45698712', '963258741', 'Jr. Sambaray 305, Quillabamba',   'M', '1992-06-30', 'wilber.choque@ejemplo.test', NOW(), NOW()),
+(6,  'Ronald',  'Puma Villca',     '48712365', '974125836', 'Av. 25 de Julio Mz. F Lt. 3, Quillabamba', 'M', '1995-12-12', 'ronald.puma@ejemplo.test', NOW(), NOW()),
+(7,  'Nilton',  'Ayma Choque',     '44589632', '962145873', 'Av. Bolognesi 410, Quillabamba',  'M', '1988-11-11', 'nilton.ayma@ejemplo.test', NOW(), NOW()),
+(8, 'Gladys',  'Mamani Torres',   '41258963', '984521036', 'Jr. Libertad 420, Quillabamba',    'F', '1979-06-15', NULL, NOW(), NOW()),
+(9, 'Julio',   'Ttito Salas',     '42369874', '973654128', 'Av. Ricardo Palma 318, Quillabamba', 'M', '1985-03-08', NULL, NOW(), NOW()),
+(10, 'Marleny', 'Choque Quispe',   '45871239', '965874123', 'Jr. Espinar 230, Quillabamba',   'F', '1982-12-01', 'polleria.buensabor@ejemplo.test', NOW(), NOW()),
+(11, 'Rubén',   'Álvarez Cusi',    '40125478', '984102365', 'Jr. Martín Pío Concha 410, Quillabamba', 'M', '1975-08-20', 'restaurante.laconvencion@ejemplo.test', NOW(), NOW()),
+(12, 'Teodora', 'Huamán Ccori',    '43698521', '956321478', 'Jr. Quillabamba 207, Quillabamba', 'F', '1968-02-14', NULL, NOW(), NOW()),
+(13, 'Fredy',   'Puma Layme',      '42015896', '974120365', 'Jr. Sambaray 140, Quillabamba',   'M', '1980-05-30', 'hostal.riourubamba@ejemplo.test', NOW(), NOW()),
+(14, 'Lucía',   'Condori Ramos',   '46985214', '951478523', 'Av. 25 de Julio Mz. C Lt. 8, Quillabamba', 'F', '1991-07-07', NULL, NOW(), NOW()),
+(15, 'Mario',   'Quispe Apaza',    '48521036', '962587413', 'Jr. Tacna 260, Quillabamba',      'M', '1998-10-10', NULL, NOW(), NOW()),
+(16, 'Delia',   'Ccasa Huamán',    '41236547', '984365201', 'Jr. Kiteni 145, Quillabamba',     'F', '1977-01-19', 'panaderia.santarosa@ejemplo.test', NOW(), NOW()),
+(17, 'Renato',  'Cusi Villca',     '47896325', '973210458', 'Av. Miguel Grau 512, Quillabamba', 'M', '1994-09-25', NULL, NOW(), NOW()),
+(18, 'Yolanda', 'Huillca Sullca',  '43125698', '974856321', 'Jr. Vilcanota 122, Quillabamba',   'F', '1981-04-22', 'polleria.capital@ejemplo.test', NOW(), NOW()),
+(19, 'Walter',  'Jara Mamani',     '42785196', '958963214', 'Jr. Cahuide s/n, Quillabamba',     'M', '1978-10-03', 'polleria.wijama@ejemplo.test', NOW(), NOW());
 
-INSERT INTO almacenes (nombre, direccion, capacidad, created_at, updated_at) VALUES
-('Almacén Central', 'Av. Industrial 100', 1000, NOW(), NOW()),
-('Almacén Norte', 'Jr. Los Olivos 250', 800, NOW(), NOW()),
-('Almacén Sur (vacío)', 'Calle Sur 5', 500, NOW(), NOW());
+INSERT INTO empleados (id, usuario_id, almacen_id, turno, cargo, hora_ingreso, hora_salida, activo, created_at, updated_at) VALUES
+(1, 1, 1,    'manana', 'Recepcionista', '07:00:00', '15:00:00', 1, NOW(), NOW()),
+(2, 2, 2,    'manana', 'Recepcionista', '07:00:00', '15:00:00', 1, NOW(), NOW()),
+(3, 3, 1,    'manana', 'Repartidor',    '07:00:00', '15:00:00', 1, NOW(), NOW()),
+(4, 4, 1,    'tarde',  'Repartidor',    '12:00:00', '20:00:00', 1, NOW(), NOW()),
+(5, 5, 2,    'manana', 'Repartidor',    '07:00:00', '15:00:00', 1, NOW(), NOW()),
+(6, 6, 2,    'tarde',  'Repartidor',    '12:00:00', '20:00:00', 1, NOW(), NOW()),
+(7, 7, NULL, 'manana', 'Almacenero',    '06:30:00', '14:30:00', 1, NOW(), NOW());
 
-INSERT INTO balones (codigo, marca, capacidad_kg, precio_venta, estado, created_at, updated_at) VALUES
-('B05', 'Gasol', 5, 30, 'activo', NOW(), NOW()),
-('B10', 'Gasol', 10, 50, 'activo', NOW(), NOW()),
-('B15', 'Andina Gas', 15, 70, 'activo', NOW(), NOW()),
-('B45', 'Andina Gas', 45, 180, 'activo', NOW(), NOW()),
-('B20', 'Gasol', 20, 100, 'inactivo', NOW(), NOW());
+-- ------------------------------------------------------------
+-- Motos lineales de reparto (placas ficticias): cada repartidor tiene la suya.
+-- capacidad_balones = balones de 10 kg por viaje (uno a cada lado); un balón de 45 kg va solo.
+-- Van después de empleados porque cada moto guarda su repartidor (empleado_id).
+-- ------------------------------------------------------------
+INSERT INTO vehiculos (id, placa, marca, modelo, capacidad_balones, almacen_id, empleado_id, estado, created_at, updated_at) VALUES
+(1, '4521-1X',  'Wanxin', 'WX-150 A', 2, 1, 3, 'en_ruta',    NOW(), NOW()),
+(2, 'XBC-1027', 'Wanxin', '150-B',    2, 1, 4, 'disponible', NOW(), NOW()),
+(3, '4688-3X',  'Wanxin', 'ET150',    2, 2, 5, 'disponible', NOW(), NOW()),
+(4, 'XBD-2215', 'Honda',  'CGL 125',  2, 2, 6, 'disponible', NOW(), NOW());
 
-INSERT INTO stock_balones (balon_id, almacen_id, stock_llenos, stock_vacios, stock_mantenimiento, stock_mal_estado, created_at, updated_at) VALUES
-(1, 1, 250, 20, 2, 0, NOW(), NOW()),
-(2, 1, 80, 40, 3, 1, NOW(), NOW()),
-(3, 1, 30, 10, 0, 0, NOW(), NOW()),
-(4, 1, 0, 5, 0, 0, NOW(), NOW()),
-(1, 2, 45, 10, 0, 0, NOW(), NOW()),
-(2, 2, 120, 30, 1, 0, NOW(), NOW()),
-(3, 2, 0, 0, 0, 0, NOW(), NOW()),
-(4, 2, 60, 12, 0, 2, NOW(), NOW());
+-- RUC de personas naturales con negocio (10 + DNI + dígito) y de empresas (20...): ficticios
+INSERT INTO clientes (id, usuario_id, tipo_cliente, nombre_comercial, ruc, es_frecuente, zona, direccion, dia_compra_habitual, notas, activo, created_at, updated_at) VALUES
+(1, 8, 'residencial', NULL, NULL,          1, 'Zona 1',     'Jr. Libertad 420 (a media cuadra de la Plaza de Armas)', 'Lunes', 'Prefiere entrega por la mañana', 1, NOW(), NOW()),
+(2, 9, 'residencial', NULL, NULL,          0, 'Zona 1', 'Av. Ricardo Palma 318', NULL, NULL, 1, NOW(), NOW()),
+(3, 10, 'comercial', 'Pollería El Buen Sabor', '10458712391', 1, 'Zona 1',     'Jr. Espinar 230', 'Miércoles', 'Pollería: usa balones de 45 kg y pide factura', 1, NOW(), NOW()),
+(4, 11, 'comercial', 'Restaurante La Convención', '20601234571', 1, 'Zona 1',     'Jr. Martín Pío Concha 410', 'Sábado', 'Paga a fin de semana', 1, NOW(), NOW()),
+(5, 12, 'residencial', NULL, NULL,          0, 'Zona 1', 'Jr. Quillabamba 207', NULL, 'Beneficiaria del vale FISE', 1, NOW(), NOW()),
+(6, 13, 'comercial', 'Hostal Río Urubamba', '20609876541', 0, 'Zona 2',   'Jr. Sambaray 140', NULL, 'Portón azul; llamar al llegar', 1, NOW(), NOW()),
+(7, 14, 'residencial', NULL, NULL,          1, 'Zona 2',   'Av. 25 de Julio Mz. C Lt. 8', 'Viernes', NULL, 1, NOW(), NOW()),
+(8, 15, 'residencial', NULL, NULL,          0, 'Zona 2',   'Jr. Tacna 260', NULL, NULL, 1, NOW(), NOW()),
+(9, 16, 'comercial', 'Panadería Santa Rosa', '10412365478', 1, 'Zona 1', 'Jr. Kiteni 145', 'Martes', 'Panadería: horno a gas', 1, NOW(), NOW()),
+(10, 17, 'residencial', NULL, NULL,          0, 'Zona 2', 'Av. Miguel Grau 512 (frente a la Plaza Grau)', NULL, NULL, 1, NOW(), NOW()),
+(11, 18, 'comercial', 'Pollería Capital', '20608451237', 1, 'Zona 2', 'Jr. Vilcanota 122', 'Lunes y jueves', 'Pollería: usa balones de 45 kg y pide factura', 1, NOW(), NOW()),
+(12, 19, 'comercial', 'Pollería Wijama', '20609531478', 1, 'Zona 2', 'Jr. Cahuide s/n', 'Martes y viernes', 'Pollería: usa balones de 45 kg y pide factura', 1, NOW(), NOW()),
+-- Misma persona que la Pollería Capital (Yolanda): su casa es otra cuenta, con su propia dirección y pedidos
+(13, 18, 'residencial', NULL, NULL, 0, 'Zona 2', 'Jr. Cahuide 230', NULL, 'Casa de la encargada de la Pollería Capital', 1, NOW(), NOW());
 
-INSERT INTO compras (proveedor_id, balon_id, almacen_id, cantidad, precio_unitario, total, created_at, updated_at) VALUES
-(1, 1, 1, 300, 21, 6300, NOW(), NOW()),
-(1, 2, 1, 200, 35, 7000, NOW(), NOW()),
-(2, 3, 1, 60, 49, 2940, NOW(), NOW()),
-(2, 4, 1, 50, 126, 6300, NOW(), NOW()),
-(1, 2, 2, 150, 35, 5250, NOW(), NOW()),
-(2, 4, 2, 80, 126, 10080, NOW(), NOW());
+-- ------------------------------------------------------------
+-- Compras a las plantas (hace 30 días)
+-- ------------------------------------------------------------
+INSERT INTO compras (id, proveedor_id, balon_id, almacen_id, cantidad, precio_unitario, total, created_at, updated_at) VALUES
+(1,  1, 1, 1, 120,  52.00,  6240.00, TIMESTAMP(@d30, '09:00:00'), TIMESTAMP(@d30, '09:00:00')),
+(2,  1, 2, 1, 150,  48.00,  7200.00, TIMESTAMP(@d30, '09:05:00'), TIMESTAMP(@d30, '09:05:00')),
+(3,  2, 3, 1,  80,  52.00,  4160.00, TIMESTAMP(@d30, '10:00:00'), TIMESTAMP(@d30, '10:00:00')),
+(4,  2, 4, 1, 120,  48.00,  5760.00, TIMESTAMP(@d30, '10:05:00'), TIMESTAMP(@d30, '10:05:00')),
+(5,  1, 5, 1,  20, 205.00,  4100.00, TIMESTAMP(@d30, '09:10:00'), TIMESTAMP(@d30, '09:10:00')),
+(6,  1, 6, 1,  15, 192.00,  2880.00, TIMESTAMP(@d30, '09:15:00'), TIMESTAMP(@d30, '09:15:00')),
+(7,  2, 7, 1,  10, 205.00,  2050.00, TIMESTAMP(@d30, '10:10:00'), TIMESTAMP(@d30, '10:10:00')),
+(8,  2, 8, 1,  12, 192.00,  2304.00, TIMESTAMP(@d30, '10:15:00'), TIMESTAMP(@d30, '10:15:00')),
+(9,  1, 2, 2,  60,  48.00,  2880.00, TIMESTAMP(@d30, '14:00:00'), TIMESTAMP(@d30, '14:00:00')),
+(10, 2, 4, 2,  50,  48.00,  2400.00, TIMESTAMP(@d30, '14:30:00'), TIMESTAMP(@d30, '14:30:00')),
+(11, 1, 1, 2,  60,  52.00,  3120.00, TIMESTAMP(@d30, '14:10:00'), TIMESTAMP(@d30, '14:10:00')),
+(12, 2, 3, 2,  40,  52.00,  2080.00, TIMESTAMP(@d30, '14:40:00'), TIMESTAMP(@d30, '14:40:00')),
+(13, 1, 5, 2,  10, 205.00,  2050.00, TIMESTAMP(@d30, '14:20:00'), TIMESTAMP(@d30, '14:20:00')),
+(14, 1, 6, 2,   8, 192.00,  1536.00, TIMESTAMP(@d30, '14:25:00'), TIMESTAMP(@d30, '14:25:00')),
+(15, 2, 7, 2,   6, 205.00,  1230.00, TIMESTAMP(@d30, '14:45:00'), TIMESTAMP(@d30, '14:45:00')),
+(16, 2, 8, 2,   6, 192.00,  1152.00, TIMESTAMP(@d30, '14:50:00'), TIMESTAMP(@d30, '14:50:00'));
 
-INSERT INTO rutas_entrega (numero_ruta, zona, ubicaciones_incluidas, vehiculo_id, empleado_id, estado, fecha_inicio, fecha_fin, pedidos_planificados, pedidos_completados, created_at, updated_at) VALUES
-('R-20261101-AAAA', 'Centro', 'Av. Sol 120
-Calle Tullumayo 22
-Calle Plateros 15', 1, 2, 'completada', DATE_SUB(NOW(), INTERVAL 19 DAY), DATE_SUB(NOW(), INTERVAL 19 DAY), 5, 5, NOW(), NOW()),
-('R-20261129-BBBB', 'Norte', 'Jr. Ayacucho 310
-Av. Grau 560
-Av. Los Incas 902', 2, 3, 'en_transito', NOW(), NULL, 3, 0, NOW(), NOW()),
-('R-20261129-CCCC', 'Sur', 'Av. Industrial 800
-Av. Industrial 800', NULL, NULL, 'planificada', NULL, NULL, 2, 0, NOW(), NOW());
+-- ------------------------------------------------------------
+-- Rutas de reparto
+--   R1: hace 3 días, Zona 1, Almacén N°1, Aurelio, completada
+--   R2: hoy, Zona 1, Almacén N°1, Aurelio (moto Wanxin 4521-1X), en tránsito
+--   R3: mañana, Zona 2, Almacén N°2, Wilber (moto Wanxin 4688-3X), planificada; Wilber sugirió el recorrido
+-- ------------------------------------------------------------
+INSERT INTO rutas_entrega (id, numero_ruta, zona, almacen_id, ubicaciones_incluidas, ruta_sugerida, sugerida_por, sugerida_en, vehiculo_id, empleado_id, estado, fecha_inicio, fecha_fin, pedidos_planificados, pedidos_completados, created_at, updated_at) VALUES
+(1, CONCAT('R-', DATE_FORMAT(@d3, '%Y%m%d'), '-Z1A'), 'Zona 1', 1,
+    'Jr. Libertad 420 (a media cuadra de la Plaza de Armas)\nJr. Espinar 230 - Pollería El Buen Sabor\nJr. Martín Pío Concha 410 - Restaurante La Convención',
+    NULL, NULL, NULL, 1, 3, 'completada', TIMESTAMP(@d3, '09:00:00'), TIMESTAMP(@d3, '12:30:00'), 3, 3,
+    TIMESTAMP(@d3, '08:45:00'), TIMESTAMP(@d3, '12:30:00')),
+(2, CONCAT('R-', DATE_FORMAT(@hoy, '%Y%m%d'), '-Z1B'), 'Zona 1', 1,
+    'Av. Ricardo Palma 318\nJr. Kiteni 145 - Panadería Santa Rosa\nJr. Quillabamba 207',
+    NULL, NULL, NULL, 1, 3, 'en_transito', TIMESTAMP(@hoy, '08:15:00'), NULL, 3, 1,
+    TIMESTAMP(@hoy, '08:05:00'), TIMESTAMP(@hoy, '08:15:00')),
+(3, CONCAT('R-', DATE_FORMAT(@man, '%Y%m%d'), '-Z2A'), 'Zona 2', 2,
+    'Av. 25 de Julio Mz. C Lt. 8',
+    'Cargar los 2 balones en el Almacén N°2 (Av. 25 de Julio): la clienta está en la misma avenida, Mz. C Lt. 8, así no se cruza el centro.',
+    @rep2, TIMESTAMP(@hoy, '10:30:00'), 3, 5, 'planificada', TIMESTAMP(@man, '08:00:00'), NULL, 1, 0,
+    TIMESTAMP(@hoy, '09:20:00'), TIMESTAMP(@hoy, '10:30:00'));
 
-INSERT INTO pedidos (cliente_id, empleado_id, balon_id, ruta_id, cantidad, precio_unitario, total, estado, created_at, updated_at) VALUES
-(1, 1, 2, 1, 2, 50, 100, 'entregado', DATE_SUB(NOW(), INTERVAL 120 DAY), DATE_SUB(NOW(), INTERVAL 120 DAY)),
-(1, 1, 2, 1, 2, 50, 100, 'entregado', DATE_SUB(NOW(), INTERVAL 90 DAY), DATE_SUB(NOW(), INTERVAL 90 DAY)),
-(1, 1, 1, 1, 1, 30, 30, 'entregado', DATE_SUB(NOW(), INTERVAL 60 DAY), DATE_SUB(NOW(), INTERVAL 60 DAY)),
-(5, 1, 2, 1, 1, 50, 50, 'entregado', DATE_SUB(NOW(), INTERVAL 30 DAY), DATE_SUB(NOW(), INTERVAL 30 DAY)),
-(8, 1, 3, 1, 1, 70, 70, 'entregado', DATE_SUB(NOW(), INTERVAL 20 DAY), DATE_SUB(NOW(), INTERVAL 20 DAY)),
-(3, 1, 2, 2, 2, 50, 100, 'en_ruta', DATE_SUB(NOW(), INTERVAL 0 DAY), DATE_SUB(NOW(), INTERVAL 0 DAY)),
-(6, 1, 4, 2, 1, 180, 180, 'en_ruta', DATE_SUB(NOW(), INTERVAL 0 DAY), DATE_SUB(NOW(), INTERVAL 0 DAY)),
-(9, 1, 1, 2, 3, 30, 90, 'en_ruta', DATE_SUB(NOW(), INTERVAL 0 DAY), DATE_SUB(NOW(), INTERVAL 0 DAY)),
-(4, 1, 4, 3, 2, 180, 360, 'confirmado', DATE_SUB(NOW(), INTERVAL 0 DAY), DATE_SUB(NOW(), INTERVAL 0 DAY)),
-(4, 1, 3, 3, 1, 70, 70, 'confirmado', DATE_SUB(NOW(), INTERVAL 0 DAY), DATE_SUB(NOW(), INTERVAL 0 DAY)),
-(2, 1, 2, NULL, 2, 50, 100, 'confirmado', DATE_SUB(NOW(), INTERVAL 0 DAY), DATE_SUB(NOW(), INTERVAL 0 DAY)),
-(3, 1, 1, NULL, 2, 30, 60, 'confirmado', DATE_SUB(NOW(), INTERVAL 0 DAY), DATE_SUB(NOW(), INTERVAL 0 DAY)),
-(4, 1, 4, NULL, 1, 180, 180, 'confirmado', DATE_SUB(NOW(), INTERVAL 0 DAY), DATE_SUB(NOW(), INTERVAL 0 DAY)),
-(1, 1, 2, NULL, 1, 50, 50, 'confirmado', DATE_SUB(NOW(), INTERVAL 0 DAY), DATE_SUB(NOW(), INTERVAL 0 DAY)),
-(2, 1, 3, NULL, 1, 70, 70, 'pendiente', DATE_SUB(NOW(), INTERVAL 0 DAY), DATE_SUB(NOW(), INTERVAL 0 DAY)),
-(5, 1, 2, NULL, 3, 50, 150, 'pendiente', DATE_SUB(NOW(), INTERVAL 0 DAY), DATE_SUB(NOW(), INTERVAL 0 DAY)),
-(9, 1, 1, NULL, 1, 30, 30, 'pendiente', DATE_SUB(NOW(), INTERVAL 0 DAY), DATE_SUB(NOW(), INTERVAL 0 DAY)),
-(6, 1, 2, NULL, 1, 50, 50, 'cancelado', DATE_SUB(NOW(), INTERVAL 5 DAY), DATE_SUB(NOW(), INTERVAL 5 DAY)),
-(8, 1, 1, NULL, 2, 30, 60, 'cancelado', DATE_SUB(NOW(), INTERVAL 3 DAY), DATE_SUB(NOW(), INTERVAL 3 DAY));
+-- ------------------------------------------------------------
+-- Pedidos: los toma cualquiera de las dos recepcionistas (empleados 1 y 2);
+-- almacen_id es la sede que despacha según la zona del cliente
+-- ------------------------------------------------------------
+INSERT INTO pedidos (id, cliente_id, empleado_id, balon_id, almacen_id, ruta_id, direccion_entrega, cantidad, precio_unitario, total,
+    tipo_comprobante, numero_comprobante, ruc_factura, razon_social_factura, usa_fise, codigo_vale_fise, dni_beneficiario_fise, descuento,
+    estado, estado_pago, fecha_compromiso_pago, comentario, created_at, updated_at) VALUES
+-- Hace 3 días (ruta R1, entregados)
+(1, 1, 1, 1, 1, 1, 'Jr. Libertad 420 (a media cuadra de la Plaza de Armas)', 1, 70.00, 70.00,
+    'boleta', 'B001-000001', NULL, NULL, 0, NULL, NULL, 0.00,
+    'entregado', 'pagado', NULL, NULL, TIMESTAMP(@d3, '08:10:00'), TIMESTAMP(@d3, '10:05:00')),
+(2, 3, 1, 5, 1, 1, 'Jr. Espinar 230', 2, 250.00, 500.00,
+    'factura', 'F001-000001', '10458712391', 'Marleny Choque Quispe - Pollería El Buen Sabor', 0, NULL, NULL, 0.00,
+    'entregado', 'parcial', @sab, 'Pagó el 50 % con Yape; completa el resto el sábado.', TIMESTAMP(@d3, '08:20:00'), TIMESTAMP(@d3, '11:00:00')),
+(3, 4, 1, 7, 1, 1, 'Jr. Martín Pío Concha 410', 1, 250.00, 250.00,
+    'factura', 'F001-000002', '20601234571', 'Restaurante Turístico La Convención E.I.R.L.', 0, NULL, NULL, 0.00,
+    'entregado', 'pendiente', @d1, 'Cliente frecuente: pidió pagar a fin de semana.', TIMESTAMP(@d3, '08:40:00'), TIMESTAMP(@d3, '12:00:00')),
+-- Hace 2 días: cancelado por el cliente
+(4, 7, 2, 2, 2, NULL, 'Av. 25 de Julio Mz. C Lt. 8', 1, 65.00, 65.00,
+    'boleta', 'B001-000002', NULL, NULL, 0, NULL, NULL, 0.00,
+    'cancelado', 'pendiente', NULL, 'Canceló: consiguió gas en otra tienda.', TIMESTAMP(@d2, '10:00:00'), TIMESTAMP(@d2, '10:20:00')),
+-- Hoy (ruta R2 Zona 1, en tránsito)
+(5, 2, 2, 3, 1, 2, 'Av. Ricardo Palma 318', 1, 70.00, 70.00,
+    'boleta', 'B001-000003', NULL, NULL, 0, NULL, NULL, 0.00,
+    'entregado', 'pendiente', NULL, NULL, TIMESTAMP(@hoy, '07:40:00'), TIMESTAMP(@hoy, '08:40:00')),
+(6, 9, 1, 6, 1, 2, 'Jr. Kiteni 145', 1, 235.00, 235.00,
+    'factura', 'F001-000003', '10412365478', 'Delia Ccasa Huamán - Panadería Santa Rosa', 0, NULL, NULL, 0.00,
+    'en_ruta', 'pendiente', NULL, NULL, TIMESTAMP(@hoy, '07:50:00'), TIMESTAMP(@hoy, '08:15:00')),
+(7, 5, 1, 4, 1, 2, 'Jr. Quillabamba 207', 1, 65.00, 45.00,
+    'boleta', 'B001-000004', NULL, NULL, 1, 'FISE7845123', '43698521', 20.00,
+    'en_ruta', 'pendiente', NULL, 'Usa vale FISE: pedir el vale y el DNI.', TIMESTAMP(@hoy, '08:00:00'), TIMESTAMP(@hoy, '08:15:00')),
+-- Hoy: confirmado con ruta para mañana (sale del Almacén N°2, Av. 25 de Julio)
+(8, 7, 2, 2, 2, 3, 'Av. 25 de Julio Mz. C Lt. 8', 2, 65.00, 130.00,
+    'boleta', 'B001-000005', NULL, NULL, 0, NULL, NULL, 0.00,
+    'confirmado', 'pendiente', NULL, NULL, TIMESTAMP(@hoy, '09:00:00'), TIMESTAMP(@hoy, '09:20:00')),
+-- Hoy: confirmado, falta asignarle ruta (lo tomó Rosmery, lo despacha la sucursal)
+(9, 10, 1, 1, 2, NULL, 'Av. Miguel Grau 512 (frente a la Plaza Grau)', 1, 70.00, 70.00,
+    'boleta', 'B001-000006', NULL, NULL, 0, NULL, NULL, 0.00,
+    'confirmado', 'pendiente', NULL, NULL, TIMESTAMP(@hoy, '09:30:00'), TIMESTAMP(@hoy, '09:35:00')),
+-- Hoy: recién llamado, pendiente de confirmar
+(10, 6, 2, 8, 2, NULL, 'Jr. Sambaray 140', 1, 235.00, 235.00,
+    'boleta', 'B001-000007', NULL, NULL, 0, NULL, NULL, 0.00,
+    'pendiente', 'pendiente', NULL, 'Llamar al llegar; portón azul.', TIMESTAMP(@hoy, '10:15:00'), TIMESTAMP(@hoy, '10:15:00'));
+
+-- ------------------------------------------------------------
+-- Entregas
+-- ------------------------------------------------------------
+INSERT INTO entregas (id, pedido_id, ruta_id, balones_entregados, balones_retornados, observaciones, created_at, updated_at) VALUES
+(1, 1, 1, 1, 1, 'Pagó en efectivo.', TIMESTAMP(@d3, '10:05:00'), TIMESTAMP(@d3, '10:05:00')),
+(2, 2, 1, 2, 2, 'Pagó la mitad con Yape; el resto el sábado.', TIMESTAMP(@d3, '11:00:00'), TIMESTAMP(@d3, '11:00:00')),
+(3, 3, 1, 1, 0, 'No entregó el balón vacío: lo devuelve en el próximo pedido. Paga a fin de semana.', TIMESTAMP(@d3, '12:00:00'), TIMESTAMP(@d3, '12:00:00')),
+(4, 5, 2, 1, 1, 'Pagó con Yape; envié la captura por WhatsApp a la oficina.', TIMESTAMP(@hoy, '08:40:00'), TIMESTAMP(@hoy, '08:40:00'));
+
+-- ------------------------------------------------------------
+-- Caja: cobros
+-- ------------------------------------------------------------
+INSERT INTO pagos (id, pedido_id, user_id, monto, metodo, captura, estado, verificado_por, observacion, created_at, updated_at) VALUES
+(1, 1, @rep1, 70.00,  'efectivo', NULL, 'verificado',    @vend1, 'Cobro en la entrega', TIMESTAMP(@d3, '10:05:00'), TIMESTAMP(@d3, '13:00:00')),
+(2, 2, @rep1, 250.00, 'yape',     NULL, 'verificado',    @vend1, 'Cobro en la entrega (50 %)', TIMESTAMP(@d3, '11:00:00'), TIMESTAMP(@d3, '13:05:00')),
+(3, 5, @rep1, 70.00,  'yape',     NULL, 'por_verificar', NULL,  'Cobro en la entrega', TIMESTAMP(@hoy, '08:40:00'), TIMESTAMP(@hoy, '08:40:00'));
+
+-- ------------------------------------------------------------
+-- Movimientos de stock (kardex)
+-- ------------------------------------------------------------
+INSERT INTO movimientos_stock (balon_id, almacen_id, user_id, proveedor_id, pedido_id, tipo, estado_balon, cantidad, motivo, observacion, created_at, updated_at) VALUES
+-- Compras (entran llenos)
+(1, 1, @alm, 1, NULL, 'entrada', 'lleno', 120, 'compra', 'Compra #1', TIMESTAMP(@d30, '09:00:00'), TIMESTAMP(@d30, '09:00:00')),
+(2, 1, @alm, 1, NULL, 'entrada', 'lleno', 150, 'compra', 'Compra #2', TIMESTAMP(@d30, '09:05:00'), TIMESTAMP(@d30, '09:05:00')),
+(5, 1, @alm, 1, NULL, 'entrada', 'lleno',  20, 'compra', 'Compra #5', TIMESTAMP(@d30, '09:10:00'), TIMESTAMP(@d30, '09:10:00')),
+(6, 1, @alm, 1, NULL, 'entrada', 'lleno',  15, 'compra', 'Compra #6', TIMESTAMP(@d30, '09:15:00'), TIMESTAMP(@d30, '09:15:00')),
+(3, 1, @alm, 2, NULL, 'entrada', 'lleno',  80, 'compra', 'Compra #3', TIMESTAMP(@d30, '10:00:00'), TIMESTAMP(@d30, '10:00:00')),
+(4, 1, @alm, 2, NULL, 'entrada', 'lleno', 120, 'compra', 'Compra #4', TIMESTAMP(@d30, '10:05:00'), TIMESTAMP(@d30, '10:05:00')),
+(7, 1, @alm, 2, NULL, 'entrada', 'lleno',  10, 'compra', 'Compra #7', TIMESTAMP(@d30, '10:10:00'), TIMESTAMP(@d30, '10:10:00')),
+(8, 1, @alm, 2, NULL, 'entrada', 'lleno',  12, 'compra', 'Compra #8', TIMESTAMP(@d30, '10:15:00'), TIMESTAMP(@d30, '10:15:00')),
+(2, 2, @alm, 1, NULL, 'entrada', 'lleno',  60, 'compra', 'Compra #9', TIMESTAMP(@d30, '14:00:00'), TIMESTAMP(@d30, '14:00:00')),
+(4, 2, @alm, 2, NULL, 'entrada', 'lleno',  50, 'compra', 'Compra #10', TIMESTAMP(@d30, '14:30:00'), TIMESTAMP(@d30, '14:30:00')),
+(1, 2, @alm, 1, NULL, 'entrada', 'lleno',  60, 'compra', 'Compra #11', TIMESTAMP(@d30, '14:10:00'), TIMESTAMP(@d30, '14:10:00')),
+(3, 2, @alm, 2, NULL, 'entrada', 'lleno',  40, 'compra', 'Compra #12', TIMESTAMP(@d30, '14:40:00'), TIMESTAMP(@d30, '14:40:00')),
+(5, 2, @alm, 1, NULL, 'entrada', 'lleno',  10, 'compra', 'Compra #13', TIMESTAMP(@d30, '14:20:00'), TIMESTAMP(@d30, '14:20:00')),
+(6, 2, @alm, 1, NULL, 'entrada', 'lleno',   8, 'compra', 'Compra #14', TIMESTAMP(@d30, '14:25:00'), TIMESTAMP(@d30, '14:25:00')),
+(7, 2, @alm, 2, NULL, 'entrada', 'lleno',   6, 'compra', 'Compra #15', TIMESTAMP(@d30, '14:45:00'), TIMESTAMP(@d30, '14:45:00')),
+(8, 2, @alm, 2, NULL, 'entrada', 'lleno',   6, 'compra', 'Compra #16', TIMESTAMP(@d30, '14:50:00'), TIMESTAMP(@d30, '14:50:00')),
+-- Inventario inicial de envases vacíos
+(1, 1, @alm, NULL, NULL, 'entrada', 'vacio', 30, 'ajuste', 'Inventario inicial de envases vacíos', TIMESTAMP(@d30, '16:00:00'), TIMESTAMP(@d30, '16:00:00')),
+(2, 1, @alm, NULL, NULL, 'entrada', 'vacio', 40, 'ajuste', 'Inventario inicial de envases vacíos', TIMESTAMP(@d30, '16:00:00'), TIMESTAMP(@d30, '16:00:00')),
+(3, 1, @alm, NULL, NULL, 'entrada', 'vacio', 20, 'ajuste', 'Inventario inicial de envases vacíos', TIMESTAMP(@d30, '16:00:00'), TIMESTAMP(@d30, '16:00:00')),
+(4, 1, @alm, NULL, NULL, 'entrada', 'vacio', 25, 'ajuste', 'Inventario inicial de envases vacíos', TIMESTAMP(@d30, '16:00:00'), TIMESTAMP(@d30, '16:00:00')),
+-- Dos balones llenos con válvula fallada pasan a mal estado
+(2, 1, @alm, NULL, NULL, 'salida',  'lleno',      2, 'cambio_estado', 'Válvula con fuga', TIMESTAMP(@d10, '11:00:00'), TIMESTAMP(@d10, '11:00:00')),
+(2, 1, @alm, NULL, NULL, 'entrada', 'mal_estado', 2, 'cambio_estado', 'Válvula con fuga', TIMESTAMP(@d10, '11:00:00'), TIMESTAMP(@d10, '11:00:00')),
+-- Pedidos confirmados (salen llenos)
+(1, 1, @vend1, NULL, 1, 'salida', 'lleno', 1, 'pedido', NULL, TIMESTAMP(@d3, '08:30:00'), TIMESTAMP(@d3, '08:30:00')),
+(5, 1, @vend1, NULL, 2, 'salida', 'lleno', 2, 'pedido', NULL, TIMESTAMP(@d3, '08:31:00'), TIMESTAMP(@d3, '08:31:00')),
+(7, 1, @vend1, NULL, 3, 'salida', 'lleno', 1, 'pedido', NULL, TIMESTAMP(@d3, '08:45:00'), TIMESTAMP(@d3, '08:45:00')),
+(3, 1, @vend1, NULL, 5, 'salida', 'lleno', 1, 'pedido', NULL, TIMESTAMP(@hoy, '07:45:00'), TIMESTAMP(@hoy, '07:45:00')),
+(6, 1, @vend1, NULL, 6, 'salida', 'lleno', 1, 'pedido', NULL, TIMESTAMP(@hoy, '07:55:00'), TIMESTAMP(@hoy, '07:55:00')),
+(4, 1, @vend1, NULL, 7, 'salida', 'lleno', 1, 'pedido', NULL, TIMESTAMP(@hoy, '08:02:00'), TIMESTAMP(@hoy, '08:02:00')),
+(2, 2, @vend2, NULL, 8, 'salida', 'lleno', 2, 'pedido', NULL, TIMESTAMP(@hoy, '09:10:00'), TIMESTAMP(@hoy, '09:10:00')),
+(1, 2, @vend1, NULL, 9, 'salida', 'lleno', 1, 'pedido', NULL, TIMESTAMP(@hoy, '09:35:00'), TIMESTAMP(@hoy, '09:35:00')),
+-- Vacíos que devolvieron los clientes al entregar
+(1, 1, @rep1, NULL, 1, 'entrada', 'vacio', 1, 'devolucion', NULL, TIMESTAMP(@d3, '10:05:00'), TIMESTAMP(@d3, '10:05:00')),
+(5, 1, @rep1, NULL, 2, 'entrada', 'vacio', 2, 'devolucion', NULL, TIMESTAMP(@d3, '11:00:00'), TIMESTAMP(@d3, '11:00:00')),
+(3, 1, @rep1, NULL, 5, 'entrada', 'vacio', 1, 'devolucion', NULL, TIMESTAMP(@hoy, '08:40:00'), TIMESTAMP(@hoy, '08:40:00'));
+
+-- ------------------------------------------------------------
+-- Historial de las pollerías (hace 17 y 10 días), para que el sistema sepa qué suelen pedir:
+--   Pollería Capital: 2 x 45 kg Solgas Premium · Pollería Wijama: 2 x 45 kg Mas Gas Standard
+--   Casa de Yolanda (encargada de la Pollería Capital): 1 x 10 kg Solgas Standard
+-- ------------------------------------------------------------
+INSERT INTO rutas_entrega (id, numero_ruta, zona, almacen_id, ubicaciones_incluidas, ruta_sugerida, sugerida_por, sugerida_en, vehiculo_id, empleado_id, estado, fecha_inicio, fecha_fin, pedidos_planificados, pedidos_completados, created_at, updated_at) VALUES
+(4, CONCAT('R-', DATE_FORMAT(@d17, '%Y%m%d'), '-Z2A'), 'Zona 2', 2, 'Jr. Vilcanota 122\nJr. Cahuide s/n',
+    NULL, NULL, NULL, 3, 5, 'completada', TIMESTAMP(@d17, '09:00:00'), TIMESTAMP(@d17, '10:30:00'), 2, 2, TIMESTAMP(@d17, '08:40:00'), TIMESTAMP(@d17, '10:30:00')),
+(5, CONCAT('R-', DATE_FORMAT(@d10, '%Y%m%d'), '-Z2A'), 'Zona 2', 2, 'Jr. Vilcanota 122\nJr. Cahuide s/n\nJr. Cahuide 230',
+    NULL, NULL, NULL, 3, 5, 'completada', TIMESTAMP(@d10, '09:00:00'), TIMESTAMP(@d10, '11:00:00'), 3, 3, TIMESTAMP(@d10, '08:40:00'), TIMESTAMP(@d10, '11:00:00'));
+
+INSERT INTO pedidos (id, cliente_id, empleado_id, balon_id, almacen_id, ruta_id, direccion_entrega, cantidad, precio_unitario, total,
+    tipo_comprobante, numero_comprobante, ruc_factura, razon_social_factura, usa_fise, codigo_vale_fise, dni_beneficiario_fise, descuento,
+    estado, estado_pago, fecha_compromiso_pago, comentario, created_at, updated_at) VALUES
+(11, 11, 2, 5, 2, 4, 'Jr. Vilcanota 122', 2, 250.00, 500.00, 'factura', NULL, '20608451237', 'Pollería Capital E.I.R.L.', 0, NULL, NULL, 0.00,
+    'entregado', 'pagado', NULL, NULL, TIMESTAMP(@d17, '08:10:00'), TIMESTAMP(@d17, '09:40:00')),
+(12, 12, 2, 8, 2, 4, 'Jr. Cahuide s/n', 2, 235.00, 470.00, 'factura', NULL, '20609531478', 'Pollería Wijama S.R.L.', 0, NULL, NULL, 0.00,
+    'entregado', 'pagado', NULL, NULL, TIMESTAMP(@d17, '08:25:00'), TIMESTAMP(@d17, '10:10:00')),
+(13, 11, 2, 5, 2, 5, 'Jr. Vilcanota 122', 2, 250.00, 500.00, 'factura', NULL, '20608451237', 'Pollería Capital E.I.R.L.', 0, NULL, NULL, 0.00,
+    'entregado', 'pagado', NULL, NULL, TIMESTAMP(@d10, '08:05:00'), TIMESTAMP(@d10, '09:30:00')),
+(14, 12, 1, 8, 2, 5, 'Jr. Cahuide s/n', 2, 235.00, 470.00, 'factura', NULL, '20609531478', 'Pollería Wijama S.R.L.', 0, NULL, NULL, 0.00,
+    'entregado', 'pagado', NULL, NULL, TIMESTAMP(@d10, '08:15:00'), TIMESTAMP(@d10, '10:00:00')),
+(15, 13, 2, 2, 2, 5, 'Jr. Cahuide 230', 1, 65.00, 65.00, 'boleta', NULL, NULL, NULL, 0, NULL, NULL, 0.00,
+    'entregado', 'pagado', NULL, 'Para su casa (no para la pollería).', TIMESTAMP(@d10, '08:30:00'), TIMESTAMP(@d10, '10:40:00'));
 
 INSERT INTO entregas (pedido_id, ruta_id, balones_entregados, balones_retornados, observaciones, created_at, updated_at) VALUES
-(1, 1, 2, 2, 'Entrega sin novedad', NOW(), NOW()),
-(2, 1, 2, 2, NULL, NOW(), NOW()),
-(3, 1, 1, 1, NULL, NOW(), NOW()),
-(4, 1, 1, 1, 'Cliente no estaba, recibió el vecino', NOW(), NOW()),
-(5, 1, 1, 0, NULL, NOW(), NOW());
+(11, 4, 2, 2, 'Pagó por transferencia.', TIMESTAMP(@d17, '09:40:00'), TIMESTAMP(@d17, '09:40:00')),
+(12, 4, 2, 2, 'Pagó en efectivo.', TIMESTAMP(@d17, '10:10:00'), TIMESTAMP(@d17, '10:10:00')),
+(13, 5, 2, 2, 'Pagó por transferencia.', TIMESTAMP(@d10, '09:30:00'), TIMESTAMP(@d10, '09:30:00')),
+(14, 5, 2, 2, 'Pagó en efectivo.', TIMESTAMP(@d10, '10:00:00'), TIMESTAMP(@d10, '10:00:00')),
+(15, 5, 1, 1, 'Pagó con Yape.', TIMESTAMP(@d10, '10:40:00'), TIMESTAMP(@d10, '10:40:00'));
 
-INSERT INTO movimientos_stock (user_id, balon_id, almacen_id, proveedor_id, pedido_id, tipo, estado_balon, cantidad, motivo, observacion, created_at, updated_at) VALUES
-(@u, 1, 1, 1, NULL, 'entrada', 'lleno', 300, 'compra', 'Compra de ejemplo', NOW(), NOW()),
-(@u, 2, 1, 1, NULL, 'entrada', 'lleno', 200, 'compra', 'Compra de ejemplo', NOW(), NOW()),
-(@u, 3, 1, 2, NULL, 'entrada', 'lleno', 60, 'compra', 'Compra de ejemplo', NOW(), NOW()),
-(@u, 4, 1, 2, NULL, 'entrada', 'lleno', 50, 'compra', 'Compra de ejemplo', NOW(), NOW()),
-(@u, 2, 2, 1, NULL, 'entrada', 'lleno', 150, 'compra', 'Compra de ejemplo', NOW(), NOW()),
-(@u, 4, 2, 2, NULL, 'entrada', 'lleno', 80, 'compra', 'Compra de ejemplo', NOW(), NOW()),
-(@u, 2, 1, NULL, 1, 'salida', 'lleno', 2, 'pedido', NULL, NOW(), NOW()),
-(@u, 2, 1, NULL, 2, 'salida', 'lleno', 2, 'pedido', NULL, NOW(), NOW()),
-(@u, 1, 1, NULL, 3, 'salida', 'lleno', 1, 'pedido', NULL, NOW(), NOW()),
-(@u, 2, 1, NULL, 4, 'salida', 'lleno', 1, 'pedido', NULL, NOW(), NOW()),
-(@u, 3, 1, NULL, 5, 'salida', 'lleno', 1, 'pedido', NULL, NOW(), NOW()),
-(@u, 2, 1, NULL, 6, 'salida', 'lleno', 2, 'pedido', NULL, NOW(), NOW()),
-(@u, 4, 1, NULL, 7, 'salida', 'lleno', 1, 'pedido', NULL, NOW(), NOW()),
-(@u, 1, 1, NULL, 8, 'salida', 'lleno', 3, 'pedido', NULL, NOW(), NOW()),
-(@u, 4, 1, NULL, 9, 'salida', 'lleno', 2, 'pedido', NULL, NOW(), NOW()),
-(@u, 3, 1, NULL, 10, 'salida', 'lleno', 1, 'pedido', NULL, NOW(), NOW()),
-(@u, 2, 1, NULL, 11, 'salida', 'lleno', 2, 'pedido', NULL, NOW(), NOW()),
-(@u, 1, 1, NULL, 12, 'salida', 'lleno', 2, 'pedido', NULL, NOW(), NOW()),
-(@u, 4, 1, NULL, 13, 'salida', 'lleno', 1, 'pedido', NULL, NOW(), NOW()),
-(@u, 2, 1, NULL, 14, 'salida', 'lleno', 1, 'pedido', NULL, NOW(), NOW()),
-(@u, 2, 1, NULL, 1, 'entrada', 'vacio', 2, 'devolucion', NULL, NOW(), NOW()),
-(@u, 2, 1, NULL, 2, 'entrada', 'vacio', 2, 'devolucion', NULL, NOW(), NOW()),
-(@u, 1, 1, NULL, 3, 'entrada', 'vacio', 1, 'devolucion', NULL, NOW(), NOW()),
-(@u, 2, 1, NULL, 4, 'entrada', 'vacio', 1, 'devolucion', NULL, NOW(), NOW());
+INSERT INTO pagos (pedido_id, user_id, monto, metodo, captura, estado, verificado_por, observacion, created_at, updated_at) VALUES
+(11, @rep2, 500.00, 'transferencia', NULL, 'verificado', @vend2, 'Cobro en la entrega', TIMESTAMP(@d17, '09:40:00'), TIMESTAMP(@d17, '12:00:00')),
+(12, @rep2, 470.00, 'efectivo',      NULL, 'verificado', @vend2, 'Cobro en la entrega', TIMESTAMP(@d17, '10:10:00'), TIMESTAMP(@d17, '12:00:00')),
+(13, @rep2, 500.00, 'transferencia', NULL, 'verificado', @vend2, 'Cobro en la entrega', TIMESTAMP(@d10, '09:30:00'), TIMESTAMP(@d10, '12:00:00')),
+(14, @rep2, 470.00, 'efectivo',      NULL, 'verificado', @vend2, 'Cobro en la entrega', TIMESTAMP(@d10, '10:00:00'), TIMESTAMP(@d10, '12:00:00')),
+(15, @rep2,  65.00, 'yape',          NULL, 'verificado', @vend2, 'Cobro en la entrega', TIMESTAMP(@d10, '10:40:00'), TIMESTAMP(@d10, '12:00:00'));
+
+INSERT INTO movimientos_stock (balon_id, almacen_id, user_id, proveedor_id, pedido_id, tipo, estado_balon, cantidad, motivo, observacion, created_at, updated_at) VALUES
+(5, 2, @vend2, NULL, 11, 'salida',  'lleno', 2, 'pedido',     NULL, TIMESTAMP(@d17, '08:20:00'), TIMESTAMP(@d17, '08:20:00')),
+(8, 2, @vend2, NULL, 12, 'salida',  'lleno', 2, 'pedido',     NULL, TIMESTAMP(@d17, '08:30:00'), TIMESTAMP(@d17, '08:30:00')),
+(5, 2, @rep2,  NULL, 11, 'entrada', 'vacio', 2, 'devolucion', NULL, TIMESTAMP(@d17, '09:40:00'), TIMESTAMP(@d17, '09:40:00')),
+(8, 2, @rep2,  NULL, 12, 'entrada', 'vacio', 2, 'devolucion', NULL, TIMESTAMP(@d17, '10:10:00'), TIMESTAMP(@d17, '10:10:00')),
+(5, 2, @vend2, NULL, 13, 'salida',  'lleno', 2, 'pedido',     NULL, TIMESTAMP(@d10, '08:10:00'), TIMESTAMP(@d10, '08:10:00')),
+(8, 2, @vend1, NULL, 14, 'salida',  'lleno', 2, 'pedido',     NULL, TIMESTAMP(@d10, '08:20:00'), TIMESTAMP(@d10, '08:20:00')),
+(2, 2, @vend2, NULL, 15, 'salida',  'lleno', 1, 'pedido',     NULL, TIMESTAMP(@d10, '08:35:00'), TIMESTAMP(@d10, '08:35:00')),
+(5, 2, @rep2,  NULL, 13, 'entrada', 'vacio', 2, 'devolucion', NULL, TIMESTAMP(@d10, '09:30:00'), TIMESTAMP(@d10, '09:30:00')),
+(8, 2, @rep2,  NULL, 14, 'entrada', 'vacio', 2, 'devolucion', NULL, TIMESTAMP(@d10, '10:00:00'), TIMESTAMP(@d10, '10:00:00')),
+(2, 2, @rep2,  NULL, 15, 'entrada', 'vacio', 1, 'devolucion', NULL, TIMESTAMP(@d10, '10:40:00'), TIMESTAMP(@d10, '10:40:00'));
+
+-- ------------------------------------------------------------
+-- Stock actual: se calcula a partir de los movimientos (así el kardex cuadra)
+-- ------------------------------------------------------------
+INSERT INTO stock_balones (balon_id, almacen_id, stock_llenos, stock_vacios, stock_mantenimiento, stock_mal_estado, created_at, updated_at)
+SELECT balon_id, almacen_id,
+    SUM(CASE WHEN estado_balon = 'lleno'         THEN IF(tipo = 'salida', -cantidad, cantidad) ELSE 0 END),
+    SUM(CASE WHEN estado_balon = 'vacio'         THEN IF(tipo = 'salida', -cantidad, cantidad) ELSE 0 END),
+    SUM(CASE WHEN estado_balon = 'mantenimiento' THEN IF(tipo = 'salida', -cantidad, cantidad) ELSE 0 END),
+    SUM(CASE WHEN estado_balon = 'mal_estado'    THEN IF(tipo = 'salida', -cantidad, cantidad) ELSE 0 END),
+    NOW(), NOW()
+FROM movimientos_stock
+GROUP BY balon_id, almacen_id;
+
+-- ------------------------------------------------------------
+-- Vincular las cuentas de login con su ficha de empleado (y así con su sede).
+-- Usa los correos del README; las cuentas de prueba del seeder también se vinculan.
+-- ------------------------------------------------------------
+UPDATE users SET empleado_id = 1 WHERE email IN ('rosmery@recepcion.distribuidora.pe', 'vendedora@distribuidora.pe', 'vendedora@distribuidora.test');
+UPDATE users SET empleado_id = 2 WHERE email = 'milagros@recepcion.distribuidora.pe';
+UPDATE users SET empleado_id = 3 WHERE email IN ('aurelio@repartidor.distribuidora.pe', 'repartidor@distribuidora.test');
+UPDATE users SET empleado_id = 4 WHERE email = 'edwin@repartidor.distribuidora.pe';
+UPDATE users SET empleado_id = 5 WHERE email = 'wilber@repartidor.distribuidora.pe';
+UPDATE users SET empleado_id = 6 WHERE email = 'ronald@repartidor.distribuidora.pe';
+
+-- Quién tomó cada pedido (cuenta de login de cada recepcionista, si existe)
+UPDATE pedidos SET registrado_por = (SELECT MIN(id) FROM users WHERE email = 'rosmery@recepcion.distribuidora.pe') WHERE empleado_id = 1;
+UPDATE pedidos SET registrado_por = (SELECT MIN(id) FROM users WHERE email = 'milagros@recepcion.distribuidora.pe') WHERE empleado_id = 2;
+
+-- Numeración de boletas y facturas en orden de fecha (B001-000001, F001-000001...)
+UPDATE pedidos SET numero_comprobante = NULL;
+SET @b = 0;
+UPDATE pedidos SET numero_comprobante = CONCAT('B001-', LPAD(@b := @b + 1, 6, '0')) WHERE tipo_comprobante = 'boleta' ORDER BY created_at, id;
+SET @f = 0;
+UPDATE pedidos SET numero_comprobante = CONCAT('F001-', LPAD(@f := @f + 1, 6, '0')) WHERE tipo_comprobante = 'factura' ORDER BY created_at, id;

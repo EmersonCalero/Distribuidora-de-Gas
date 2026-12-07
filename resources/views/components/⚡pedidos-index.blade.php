@@ -22,9 +22,12 @@ new class extends Component
     #[Url(as: 'frecuente', except: '')]
     public $frecuente = '';
 
+    #[Url(as: 'sede', except: '')]
+    public $sede = '';
+
     public function updating($propiedad)
     {
-        if (in_array($propiedad, ['buscar', 'estado', 'frecuente'])) {
+        if (in_array($propiedad, ['buscar', 'estado', 'frecuente', 'sede'])) {
             $this->resetPage();
         }
     }
@@ -59,13 +62,17 @@ new class extends Component
 
     public function with(): array
     {
-        $consulta = Pedido::query()->with(['cliente.usuario', 'balon', 'rutaEntrega']);
+        $consulta = Pedido::query()->with(['cliente.usuario', 'balon', 'rutaEntrega', 'almacen', 'empleado.usuario', 'registradoPor']);
 
         if ($this->buscar) {
-            $consulta->whereHas('cliente.usuario', function ($u) {
+            $consulta->whereHas('cliente', function ($c) {
+                $c->where('nombre_comercial', 'like', '%' . $this->buscar . '%')
+                  ->orWhereHas('usuario', function ($u) {
                 $u->where('nombre', 'like', '%' . $this->buscar . '%')
                   ->orWhere('apellido', 'like', '%' . $this->buscar . '%')
-                  ->orWhere('dni', 'like', '%' . $this->buscar . '%');
+                  ->orWhere('dni', 'like', '%' . $this->buscar . '%')
+                  ->orWhere('telefono', 'like', '%' . $this->buscar . '%');
+            });
             });
         }
 
@@ -73,11 +80,15 @@ new class extends Component
             $consulta->where('estado', $this->estado);
         }
 
+        if ($this->sede) {
+            $consulta->where('almacen_id', $this->sede);
+        }
+
         if ($this->frecuente !== '') {
             $consulta->whereHas('cliente', fn ($c) => $c->where('es_frecuente', (bool) $this->frecuente));
         }
 
-        return ['pedidos' => $consulta->latest('id')->paginate(10)];
+        return ['pedidos' => $consulta->latest('id')->paginate(10), 'sedes' => \App\Models\Almacen::orderBy('id')->get()];
     }
 };
 ?>
@@ -95,7 +106,7 @@ new class extends Component
 
     <div class="grid grid-cols-3 gap-2">
         <input type="text" wire:model.live.debounce.400ms="buscar"
-               placeholder="Buscar cliente por nombre o DNI"
+               placeholder="Buscar por negocio, nombre, DNI o teléfono"
                class="col-span-3 border rounded px-3 py-2 bg-white">
 
         <select wire:model.live="estado" class="col-span-2 border rounded px-3 py-2 bg-white">
@@ -105,6 +116,13 @@ new class extends Component
             <option value="en_ruta">En ruta</option>
             <option value="entregado">Entregado</option>
             <option value="cancelado">Cancelado</option>
+        </select>
+
+        <select wire:model.live="sede" class="col-span-2 border rounded px-3 py-2 bg-white">
+            <option value="">Todas las sedes</option>
+            @foreach ($sedes as $s)
+                <option value="{{ $s->id }}">{{ $s->nombre }}</option>
+            @endforeach
         </select>
 
         <select wire:model.live="frecuente" class="border rounded px-3 py-2 bg-white">
@@ -122,9 +140,14 @@ new class extends Component
             'entregado' => 'bg-green-100 text-green-800',
             'cancelado' => 'bg-red-100 text-red-800',
         ];
+        $pagos = [
+            'pendiente' => 'bg-red-100 text-red-800',
+            'parcial' => 'bg-orange-100 text-orange-800',
+            'pagado' => 'bg-green-100 text-green-800',
+        ];
     @endphp
 
-    <table class="w-full text-left bg-white rounded">
+    <div class="overflow-x-auto"><table class="w-full text-left bg-white rounded">
         <thead>
             <tr class="bg-gray-200">
                 <th class="p-2">N°</th>
@@ -140,14 +163,37 @@ new class extends Component
                 <tr wire:key="pedido-{{ $p->id }}" class="border-b">
                     <td class="p-2">{{ $p->id }}</td>
                     <td class="p-2">
-                        {{ $p->cliente->usuario->apellido }}, {{ $p->cliente->usuario->nombre }}
+                        <span class="font-medium">{{ $p->cliente->nombreMostrar() }}</span>
+                        @if ($p->cliente->nombre_comercial)
+                            <div class="text-xs text-gray-500">Encargado: {{ $p->cliente->contacto() }}</div>
+                        @endif
                         @if ($p->cliente->es_frecuente)
                             <span class="ml-1 rounded bg-yellow-200 px-2 text-xs">Frecuente</span>
                         @endif
                         <div class="text-xs text-gray-500">{{ $p->cliente->zona }}</div>
+                        @if ($p->almacen)
+                            <span class="rounded bg-sky-100 px-1 text-xs text-sky-800">{{ $p->almacen->nombreCorto() }}</span>
+                        @endif
+                        <div class="text-xs text-gray-500">Tomó: {{ $p->tomadoPor() }}</div>
                     </td>
-                    <td class="p-2">{{ $p->cantidad }} x {{ $p->balon->codigo }}</td>
-                    <td class="p-2 whitespace-nowrap">S/ {{ number_format($p->total, 2) }}</td>
+                    <td class="p-2">
+                        {{ $p->cantidad }} x {{ $p->balon->descripcion() }}
+                        <div class="text-xs text-gray-500">S/ {{ number_format($p->precio_unitario, 2) }} c/u</div>
+                        <div class="text-xs text-gray-500">{{ $p->direccion_entrega }}</div>
+                        @if ($p->comentario)
+                            <div class="text-xs italic text-gray-600">"{{ $p->comentario }}"</div>
+                        @endif
+                    </td>
+                    <td class="p-2 whitespace-nowrap">
+                        S/ {{ number_format($p->total, 2) }}
+                        <div class="text-xs text-gray-500">{{ ucfirst($p->tipo_comprobante) }} {{ $p->numero_comprobante }}</div>
+                        @if ($p->usa_fise)
+                            <span class="rounded bg-green-100 px-1 text-xs text-green-800">FISE</span>
+                        @endif
+                        @if ($p->estado !== 'cancelado')
+                            <span class="rounded px-1 text-xs {{ $pagos[$p->estado_pago] }}">{{ $p->estado_pago }}</span>
+                        @endif
+                    </td>
                     <td class="p-2">
                         <span class="rounded px-2 py-1 text-xs {{ $colores[$p->estado] }}">{{ str_replace('_', ' ', $p->estado) }}</span>
                         @if ($p->rutaEntrega)
@@ -155,6 +201,10 @@ new class extends Component
                         @endif
                     </td>
                     <td class="p-2">
+                        @if ($p->estado !== 'cancelado')
+                            <a href="{{ route('comprobantes.show', $p) }}" target="_blank"
+                               class="mb-1 inline-block rounded bg-gray-600 px-2 py-1 text-xs text-white hover:bg-gray-700">{{ ucfirst($p->tipo_comprobante) }}</a>
+                        @endif
                         @if ($p->estado === 'pendiente')
                             <div class="flex flex-wrap gap-1">
                                 <button type="button" wire:click="$dispatch('editar-pedido', { id: {{ $p->id }} })"
@@ -172,7 +222,7 @@ new class extends Component
                 <tr><td colspan="6" class="p-2 text-center">Sin datos.</td></tr>
             @endforelse
         </tbody>
-    </table>
+    </table></div>
 
     {{ $pedidos->links() }}
 </div>

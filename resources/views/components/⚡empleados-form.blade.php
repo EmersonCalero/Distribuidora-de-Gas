@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Almacen;
 use App\Models\Empleado;
 use App\Models\Usuario;
 use Illuminate\Support\Arr;
@@ -21,6 +22,7 @@ new class extends Component
     public $email = '';
     public $turno = 'manana';
     public $cargo = '';
+    public $almacen_id = '';     // sede donde trabaja
     public $hora_ingreso = '08:00';
     public $hora_salida = '16:00';
     public $activo = true;
@@ -38,6 +40,7 @@ new class extends Component
             'email' => ['nullable', 'email', 'max:100', Rule::unique('usuarios', 'email')->ignore($uid)],
             'turno' => ['required', Rule::in(['manana', 'tarde', 'noche'])],
             'cargo' => ['required', 'string', 'max:100'],
+            'almacen_id' => ['nullable', 'exists:almacenes,id'],
             'hora_ingreso' => ['required', 'date_format:H:i'],
             'hora_salida' => ['required', 'date_format:H:i'],
             'activo' => ['boolean'],
@@ -61,6 +64,7 @@ new class extends Component
             'email.unique' => 'Ese correo electrónico ya está registrado.',
             'turno.in' => 'El turno debe ser mañana, tarde o noche.',
             'cargo.required' => 'El cargo es obligatorio.',
+            'almacen_id.exists' => 'La sede elegida no existe.',
             'hora_ingreso.required' => 'La hora de ingreso es obligatoria.',
             'hora_ingreso.date_format' => 'Escribe la hora con formato HH:MM.',
             'hora_salida.required' => 'La hora de salida es obligatoria.',
@@ -84,7 +88,7 @@ new class extends Component
         $datos = $this->validate();
 
         // Los campos opcionales vacíos se guardan como NULL
-        foreach (['email'] as $campo) {
+        foreach (['email', 'almacen_id'] as $campo) {
             if (blank($datos[$campo])) {
                 $datos[$campo] = null;
             }
@@ -140,6 +144,7 @@ new class extends Component
             'email' => $this->registro->usuario->email ?? '',
             'turno' => $this->registro->turno,
             'cargo' => $this->registro->cargo,
+            'almacen_id' => $this->registro->almacen_id ?? '',
             'hora_ingreso' => substr($this->registro->hora_ingreso, 0, 5),
             'hora_salida' => substr($this->registro->hora_salida, 0, 5),
             'activo' => $this->registro->activo,
@@ -149,7 +154,7 @@ new class extends Component
 };
 ?>
 
-<div class="bg-white rounded-xl shadow p-5 ml-4">
+<div class="bg-white rounded-xl shadow p-5 md:ml-4">
     @if (session('ok'))
         <p class="mb-3 rounded bg-green-100 px-3 py-2 text-green-700">{{ session('ok') }}</p>
     @endif
@@ -201,6 +206,16 @@ new class extends Component
             <label for="cargo" class="block text-sm font-medium">Cargo</label>
             <input id="cargo" type="text" wire:model.blur="cargo" class="w-full border rounded px-3 py-2" x-on:blur="$el.value = $el.value.trim()">
             @error('cargo') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
+        </div>
+        <div class="col-span-2">
+            <label for="almacen_id" class="block text-sm font-medium">Sede donde trabaja</label>
+            <select id="almacen_id" wire:model.live="almacen_id" class="w-full border rounded px-3 py-2">
+                <option value="">Sin sede (atiende ambas)</option>
+                @foreach (\App\Models\Almacen::orderBy('id')->get() as $s)
+                    <option value="{{ $s->id }}">{{ $s->nombre }}</option>
+                @endforeach
+            </select>
+            @error('almacen_id') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
         <div>
             <label for="hora_ingreso" class="block text-sm font-medium">Hora de ingreso</label>

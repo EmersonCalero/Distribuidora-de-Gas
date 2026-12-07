@@ -33,14 +33,15 @@ new class extends Component
 
     public function with(): array
     {
-        $consulta = Vehiculo::query();
+        $consulta = Vehiculo::with(['almacen', 'empleado.usuario']);
 
         // El OR va agrupado para no romper otros filtros
         if ($this->buscar) {
             $consulta->where(function ($q) {
                 $q->where('placa', 'like', '%' . $this->buscar . '%')
                   ->orWhere('marca', 'like', '%' . $this->buscar . '%')
-                  ->orWhere('modelo', 'like', '%' . $this->buscar . '%');
+                  ->orWhere('modelo', 'like', '%' . $this->buscar . '%')
+                  ->orWhereHas('empleado.usuario', fn ($u) => $u->where('nombre', 'like', '%' . $this->buscar . '%'));
             });
         }
 
@@ -75,7 +76,7 @@ new class extends Component
 
 <div class="space-y-4">
     <input type="text" wire:model.live.debounce.400ms="buscar"
-           placeholder="Buscar por placa, marca o modelo"
+           placeholder="Buscar por placa, marca, modelo o repartidor"
            class="w-full border rounded px-3 py-2 bg-white">
 
     @if ($mensaje)
@@ -85,12 +86,13 @@ new class extends Component
         <p class="rounded bg-red-100 px-3 py-2 text-red-700">{{ $error }}</p>
     @endif
 
-    <table class="w-full text-left bg-white rounded">
+    <div class="overflow-x-auto"><table class="w-full text-left bg-white rounded">
         <thead>
             <tr class="bg-gray-200">
                 <th class="p-2">Placa</th>
-                <th class="p-2">Vehículo</th>
-                <th class="p-2">Capacidad</th>
+                <th class="p-2">Moto</th>
+                <th class="p-2">Sede y repartidor</th>
+                <th class="p-2">Por viaje</th>
                 <th class="p-2">Estado</th>
                 <th class="p-2">Acciones</th>
             </tr>
@@ -100,7 +102,11 @@ new class extends Component
                 <tr wire:key="vehiculo-{{ $r->id }}" class="border-b">
                     <td class="p-2">{{ $r->placa }}</td>
                     <td class="p-2">{{ $r->marca }} {{ $r->modelo }}</td>
-                    <td class="p-2">{{ $r->capacidad_balones }} balones</td>
+                    <td class="p-2 text-sm">
+                        {{ $r->almacen?->nombreCorto() ?? 'Sin sede' }}<br>
+                        <span class="text-xs text-gray-500">{{ $r->empleado ? $r->empleado->usuario->nombre . ' ' . $r->empleado->usuario->apellido : 'De reserva' }}</span>
+                    </td>
+                    <td class="p-2 text-sm">{{ $r->capacidad_balones }} x 10 kg o 1 x 45 kg</td>
                     <td class="p-2"><span class="capitalize">{{ str_replace('_', ' ', $r->estado) }}</span></td>
                     <td class="p-2">
                         <button type="button"
@@ -118,11 +124,11 @@ new class extends Component
                 </tr>
             @empty
                 <tr>
-                    <td colspan="5" class="p-2 text-center">Sin datos.</td>
+                    <td colspan="6" class="p-2 text-center">Sin datos.</td>
                 </tr>
             @endforelse
         </tbody>
-    </table>
+    </table></div>
 
     {{ $registros->links() }}
 </div>

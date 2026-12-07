@@ -54,10 +54,10 @@ new class extends Component
 
 <div>
     @if ($cliente)
-        <div class="mb-4 ml-4 space-y-3 rounded-xl bg-white p-5 shadow">
+        <div class="mb-4 md:ml-4 space-y-3 rounded-xl bg-white p-5 shadow">
             <div class="flex items-start justify-between">
                 <h2 class="text-lg font-bold">
-                    Historial de {{ $cliente->usuario->nombre }} {{ $cliente->usuario->apellido }}
+                    Historial de {{ $cliente->nombreMostrar() }}
                 </h2>
                 <button type="button" wire:click="cerrar" class="text-sm text-gray-500 hover:text-gray-800">Cerrar</button>
             </div>
@@ -103,7 +103,7 @@ new class extends Component
                 </p>
             @endif
 
-            <table class="w-full text-left text-sm">
+            <div class="overflow-x-auto"><table class="w-full text-left text-sm">
                 <thead>
                     <tr class="bg-gray-200">
                         <th class="p-2">Fecha</th>
@@ -116,7 +116,7 @@ new class extends Component
                     @forelse ($pedidos as $p)
                         <tr wire:key="historial-{{ $p->id }}" class="border-b">
                             <td class="p-2">{{ $p->created_at->format('d/m/Y') }}</td>
-                            <td class="p-2">{{ $p->cantidad }} x {{ $p->balon->codigo }}</td>
+                            <td class="p-2">{{ $p->cantidad }} x {{ $p->balon->descripcion() }}</td>
                             <td class="p-2">S/ {{ number_format($p->total, 2) }}</td>
                             <td class="p-2">{{ str_replace('_', ' ', $p->estado) }}</td>
                         </tr>
@@ -124,7 +124,7 @@ new class extends Component
                         <tr><td colspan="4" class="p-2 text-center">Este cliente todavía no tiene pedidos.</td></tr>
                     @endforelse
                 </tbody>
-            </table>
+            </table></div>
         </div>
     @endif
 </div>

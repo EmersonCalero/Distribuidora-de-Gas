@@ -84,7 +84,7 @@ new class extends Component
         <p class="rounded bg-red-100 px-3 py-2 text-red-700">{{ $error }}</p>
     @endif
 
-    <table class="w-full text-left bg-white rounded">
+    <div class="overflow-x-auto"><table class="w-full text-left bg-white rounded">
         <thead>
             <tr class="bg-gray-200">
                 <th class="p-2">Razón social</th>
@@ -121,7 +121,7 @@ new class extends Component
                 </tr>
             @endforelse
         </tbody>
-    </table>
+    </table></div>
 
     {{ $registros->links() }}
 </div>

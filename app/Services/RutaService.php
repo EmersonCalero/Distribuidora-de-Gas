@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\ReglaNegocioException;
 use App\Models\Pedido;
 use App\Models\RutaEntrega;
+use App\Models\Vehiculo;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -20,7 +21,7 @@ class RutaService
             ->orderByDesc('clientes.es_frecuente')
             ->orderBy('pedidos.created_at')
             ->select('pedidos.*')
-            ->with('cliente.usuario')
+            ->with(['cliente.usuario', 'almacen'])
             ->get();
     }
 
@@ -36,22 +37,24 @@ class RutaService
 
             $zona = $pedido->cliente->zona;
 
+            // La ruta sale de la sede que despacha el pedido
             $ruta = RutaEntrega::with('vehiculo')
                 ->where('estado', 'planificada')
                 ->where('zona', $zona)
+                ->where('almacen_id', $pedido->almacen_id)
                 ->lockForUpdate()
                 ->orderBy('id')
-                ->get()
-                ->first(fn ($r) => $this->hayCapacidad($r, $pedido->cantidad));
+                ->first();
 
             $ruta ??= RutaEntrega::create([
                 'numero_ruta'           => 'R-'.now()->format('Ymd').'-'.Str::upper(Str::random(4)),
                 'zona'                  => $zona,
+                'almacen_id'            => $pedido->almacen_id,
                 'ubicaciones_incluidas' => '',
             ]);
 
             $ruta->update([
-                'ubicaciones_incluidas' => trim($ruta->ubicaciones_incluidas.PHP_EOL.$pedido->cliente->direccion),
+                'ubicaciones_incluidas' => trim($ruta->ubicaciones_incluidas.PHP_EOL.($pedido->direccion_entrega ?: $pedido->cliente->direccion)),
                 'pedidos_planificados'  => $ruta->pedidos_planificados + 1,
             ]);
 
@@ -70,18 +73,22 @@ class RutaService
                 throw new ReglaNegocioException('Solo puede iniciarse una ruta planificada.');
             }
 
-            // RN-10: vehículo, conductor y horario definidos antes de procesar
+            // Si no eligieron moto, el repartidor sale en la suya
+            if (! $ruta->vehiculo_id && $ruta->empleado_id && ($moto = Vehiculo::where('empleado_id', $ruta->empleado_id)->first())) {
+                $ruta->update(['vehiculo_id' => $moto->id]);
+                $ruta->load('vehiculo');
+            }
+
+            // RN-10: moto, repartidor y horario definidos antes de procesar
             if (! $ruta->vehiculo_id || ! $ruta->empleado_id || ! $ruta->fecha_inicio) {
-                throw new ReglaNegocioException('RN-10: la ruta requiere vehículo, empleado conductor y horario (fecha_inicio) antes de iniciarse.');
+                throw new ReglaNegocioException('RN-10: la ruta requiere moto, repartidor y horario (fecha_inicio) antes de iniciarse.');
             }
 
             if ($ruta->pedidos()->doesntExist()) {
                 throw new ReglaNegocioException('La ruta no tiene pedidos asignados.');
             }
 
-            if ($ruta->pedidos()->sum('cantidad') > $ruta->vehiculo->capacidad_balones) {
-                throw new ReglaNegocioException('La carga de la ruta supera la capacidad del vehículo.');
-            }
+            // La moto no carga toda la ruta de golpe: hace los viajes que indique carga()
 
             // RN-07: ni el vehículo ni el conductor pueden tener otra entrega activa
             $ocupada = RutaEntrega::where('estado', 'en_transito')
@@ -91,7 +98,7 @@ class RutaService
                 ->exists();
 
             if ($ocupada || $ruta->vehiculo->estado !== 'disponible') {
-                throw new ReglaNegocioException('RN-07: el vehículo o el conductor ya tienen una entrega activa.');
+                throw new ReglaNegocioException('RN-07: la moto o el repartidor ya tienen una entrega activa (o la moto está en mantenimiento).');
             }
 
             $ruta->vehiculo->update(['estado' => 'en_ruta']);
@@ -122,12 +129,19 @@ class RutaService
         });
     }
 
-    private function hayCapacidad(RutaEntrega $ruta, int $cantidad): bool
+    /** El repartidor propone el orden de las paradas porque conoce las calles. */
+    public function sugerir(RutaEntrega $ruta, string $texto, int $userId): RutaEntrega
     {
-        if (! $ruta->vehiculo) {
-            return true;
+        if (! in_array($ruta->estado, ['planificada', 'en_transito'])) {
+            throw new ReglaNegocioException('Solo se sugiere el recorrido de una ruta planificada o en tránsito.');
         }
 
-        return $ruta->pedidos()->sum('cantidad') + $cantidad <= $ruta->vehiculo->capacidad_balones;
+        $ruta->update([
+            'ruta_sugerida' => trim($texto),
+            'sugerida_por'  => $userId,
+            'sugerida_en'   => now(),
+        ]);
+
+        return $ruta;
     }
 }

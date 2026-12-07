@@ -9,7 +9,7 @@ new class extends Component
 
 @extends('layouts.app')
 
-@section('titulo', 'Vehículos')
+@section('titulo', 'Motos de reparto')
 
 @section('menu')
     @include('layouts.menu')

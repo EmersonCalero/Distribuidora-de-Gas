@@ -11,11 +11,12 @@ class ClienteRequest extends ApiRequest
         $r = $this->req();
 
         return [
-            'usuario_id'          => [$r, 'exists:usuarios,id', Rule::unique('clientes', 'usuario_id')->ignore($this->route('cliente'))],
+            'usuario_id'          => [$r, 'exists:usuarios,id'],   // una persona puede tener casa y negocio
             'tipo_cliente'        => [$r, Rule::in(['residencial', 'comercial', 'industrial'])],
             'ruc'                 => ['nullable', 'digits:11', Rule::unique('clientes', 'ruc')->ignore($this->route('cliente'))],
             'es_frecuente'        => ['sometimes', 'boolean'],
             'zona'                => [$r, 'string', 'max:100'],
+            'nombre_comercial'    => ['sometimes', 'nullable', 'string', 'max:150'],
             'direccion'           => [$r, 'string', 'max:255'],
             'dia_compra_habitual' => ['nullable', 'string', 'max:20'],
             'notas'               => ['nullable', 'string'],

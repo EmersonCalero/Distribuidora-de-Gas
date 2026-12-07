@@ -45,6 +45,7 @@ new class extends Component
         if ($this->buscar) {
             $consulta->where(function ($q) {
                 $q->where('zona', 'like', '%' . $this->buscar . '%')
+                  ->orWhere('nombre_comercial', 'like', '%' . $this->buscar . '%')
                   ->orWhereHas('usuario', function ($u) {
                       $u->where('nombre', 'like', '%' . $this->buscar . '%')
                         ->orWhere('apellido', 'like', '%' . $this->buscar . '%')
@@ -94,8 +95,8 @@ new class extends Component
         \Illuminate\Support\Facades\DB::transaction(function () use ($cliente, $usuario) {
             $cliente->delete();
 
-            // La persona se borra solo si tampoco es empleado
-            if ($usuario && ! $usuario->empleado()->exists()) {
+            // La persona se borra solo si no es empleado ni tiene otra cuenta (casa o negocio)
+            if ($usuario && ! $usuario->empleado()->exists() && ! $usuario->clientes()->exists()) {
                 $usuario->delete();
             }
         });
@@ -140,7 +141,7 @@ new class extends Component
         <p class="rounded bg-red-100 px-3 py-2 text-red-700">{{ $error }}</p>
     @endif
 
-    <table class="w-full text-left bg-white rounded">
+    <div class="overflow-x-auto"><table class="w-full text-left bg-white rounded">
         <thead>
             <tr class="bg-gray-200">
                 <th class="p-2">Cliente</th>
@@ -154,11 +155,15 @@ new class extends Component
             @forelse ($clientes as $cliente)
                 <tr wire:key="cliente-{{ $cliente->id }}" class="border-b {{ $cliente->activo ? '' : 'opacity-50' }}">
                     <td class="p-2">
-                        {{ $cliente->usuario->apellido }}, {{ $cliente->usuario->nombre }}
+                        <span class="font-medium">{{ $cliente->nombreMostrar() }}</span>
                         @if ($cliente->es_frecuente)
                             <span class="ml-1 rounded bg-yellow-200 px-2 text-xs">Frecuente</span>
                         @endif
-                        <div class="text-xs text-gray-500">DNI {{ $cliente->usuario->dni }}</div>
+                        @if ($cliente->nombre_comercial)
+                            <div class="text-xs text-gray-600">Encargado: {{ $cliente->contacto() }}</div>
+                        @endif
+                        <div class="text-xs text-gray-500">{{ $cliente->usuario->dni ? 'DNI ' . $cliente->usuario->dni . ' · ' : '' }}Tel. {{ $cliente->usuario->telefono }}</div>
+                        <div class="text-xs text-gray-500">{{ $cliente->direccion }}</div>
                     </td>
                     <td class="p-2 capitalize">{{ $cliente->tipo_cliente }}</td>
                     <td class="p-2">{{ $cliente->zona }}</td>
@@ -168,6 +173,12 @@ new class extends Component
                                 wire:click="$dispatch('ver-historial', { id: {{ $cliente->id }} })"
                                 class="rounded bg-gray-600 px-3 py-1 text-sm text-white hover:bg-gray-700">
                             Historial
+                        </button>
+                        <button type="button"
+                                wire:click="$dispatch('otra-cuenta-cliente', { id: {{ $cliente->id }} })"
+                                title="Registrar la casa o el negocio de esta misma persona"
+                                class="rounded bg-teal-600 px-3 py-1 text-sm text-white hover:bg-teal-700">
+                            {{ $cliente->tipo_cliente === 'residencial' ? '+ Negocio' : '+ Casa' }}
                         </button>
                         <button type="button"
                                 wire:click="$dispatch('editar-cliente', { id: {{ $cliente->id }} })"
@@ -188,7 +199,7 @@ new class extends Component
                 </tr>
             @endforelse
         </tbody>
-    </table>
+    </table></div>
 
     {{ $clientes->links() }}
 </div>

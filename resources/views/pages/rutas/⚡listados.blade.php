@@ -16,12 +16,20 @@ new class extends Component
 @endsection
 
 @section('contenido')
-    @livewire('rutas-por-asignar')
+    {{-- El repartidor ve al instante los pedidos nuevos de su sede --}}
+    @if (auth()->user()->rol === 'repartidor')
+        @livewire('avisos-sede')
+    @endif
+    @can('gestionar-rutas')
+        @livewire('rutas-por-asignar')
+    @endcan
     <div class="mt-4">
         @livewire('rutas-index')
     </div>
 @endsection
 
+@can('gestionar-rutas')
 @section('formulario')
     @livewire('rutas-form')
 @endsection
+@endcan

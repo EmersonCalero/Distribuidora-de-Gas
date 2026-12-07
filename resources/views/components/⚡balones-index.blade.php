@@ -84,11 +84,12 @@ new class extends Component
         <p class="rounded bg-red-100 px-3 py-2 text-red-700">{{ $error }}</p>
     @endif
 
-    <table class="w-full text-left bg-white rounded">
+    <div class="overflow-x-auto"><table class="w-full text-left bg-white rounded">
         <thead>
             <tr class="bg-gray-200">
                 <th class="p-2">Código</th>
                 <th class="p-2">Marca</th>
+                <th class="p-2">Tipo</th>
                 <th class="p-2">Capacidad</th>
                 <th class="p-2">Precio</th>
                 <th class="p-2">Estado</th>
@@ -100,6 +101,7 @@ new class extends Component
                 <tr wire:key="balon-{{ $r->id }}" class="border-b {{ $r->estado === 'activo' ? '' : 'opacity-50' }}">
                     <td class="p-2">{{ $r->codigo }}</td>
                     <td class="p-2">{{ $r->marca }}</td>
+                    <td class="p-2">{{ ucfirst($r->tipo) }}</td>
                     <td class="p-2">{{ $r->capacidad_kg }} kg</td>
                     <td class="p-2">S/ {{ number_format($r->precio_venta, 2) }}</td>
                     <td class="p-2"><span class="capitalize">{{ $r->estado }}</span></td>
@@ -121,11 +123,11 @@ new class extends Component
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="p-2 text-center">Sin datos.</td>
+                    <td colspan="7" class="p-2 text-center">Sin datos.</td>
                 </tr>
             @endforelse
         </tbody>
-    </table>
+    </table></div>
 
     {{ $registros->links() }}
 </div>

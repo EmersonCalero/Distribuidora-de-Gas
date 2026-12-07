@@ -18,6 +18,12 @@ class Usuario extends Model
         return $this->hasOne(Cliente::class);
     }
 
+    // Todas sus cuentas de cliente (por ejemplo, su casa y su negocio)
+    public function clientes(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Cliente::class);
+    }
+
     public function empleado(): HasOne
     {
         return $this->hasOne(Empleado::class);
