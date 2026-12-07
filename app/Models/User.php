@@ -43,13 +43,27 @@ class User extends Authenticatable
     }
 
     // Página a la que entra cada rol al iniciar sesión
+    // Página de inicio de cada rol; si le quitaron ese permiso, la primera página que sí puede ver
     public function rutaInicio(): string
     {
-        return match ($this->rol) {
-            'vendedora' => 'pedidos.index',
-            'repartidor' => 'rutas.index',
-            'almacenero' => 'stock.index',
-            default => 'clientes.index',
+        $preferida = match ($this->rol) {
+            'vendedora' => 'pedidos',
+            'repartidor' => 'rutas',
+            'almacenero' => 'stock',
+            default => 'clientes',
         };
+
+        $paginas = [$preferida => $preferida === 'vehiculos' ? 'motos' : $preferida,
+            'pedidos' => 'pedidos', 'clientes' => 'clientes', 'caja' => 'caja', 'rutas' => 'rutas', 'entregas' => 'entregas',
+            'stock' => 'stock', 'balones' => 'balones', 'compras' => 'compras', 'almacenes' => 'almacenes',
+            'proveedores' => 'proveedores', 'vehiculos' => 'motos', 'empleados' => 'empleados', 'usuarios' => 'usuarios'];
+
+        foreach ($paginas as $ruta => $permiso) {
+            if (\App\Support\Permisos::permite($this, $permiso.'.ver')) {
+                return $ruta.'.index';
+            }
+        }
+
+        return 'entregas.index';
     }
 }

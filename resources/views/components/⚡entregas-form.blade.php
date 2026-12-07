@@ -97,7 +97,7 @@ new class extends Component
 
     public function guardar(EntregaService $entregas)
     {
-        Gate::authorize('registrar-entregas');
+        Gate::authorize('entregas.registrar');
 
         $datos = $this->validate();
 
@@ -105,7 +105,7 @@ new class extends Component
         abort_unless($this->pedidosEntregables()->whereKey($this->pedido_id)->exists(), 403);
 
         $datos['user_id'] = auth()->id();
-        $datos['estado_pago'] = Gate::allows('gestionar-caja') ? 'verificado' : 'por_verificar';
+        $datos['estado_pago'] = Gate::allows('caja.verificar') ? 'verificado' : 'por_verificar';
         $datos['monto_cobrado'] = $this->metodo_pago ? $this->monto_cobrado : 0;
         $datos['captura'] = $this->captura && $this->metodo_pago ? $this->captura->store('capturas', 'local') : null;
 
@@ -209,7 +209,7 @@ new class extends Component
                     @error('captura') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
                 </div>
             @endif
-            @cannot('gestionar-caja')
+            @cannot('caja.verificar')
                 <p class="text-xs text-gray-600">La recepcionista verificará este cobro en caja.</p>
             @endcannot
         </div>

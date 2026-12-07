@@ -19,7 +19,9 @@ new class extends Component
     @livewire('clientes-index')
 @endsection
 
+@canany(['clientes.crear', 'clientes.editar', 'clientes.historial'])
 @section('formulario')
     @livewire('clientes-historial')
     @livewire('clientes-form')
 @endsection
+@endcanany

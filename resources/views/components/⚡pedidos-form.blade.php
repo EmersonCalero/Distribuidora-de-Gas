@@ -133,7 +133,7 @@ new class extends Component
 
     public function abrirRegistro()
     {
-        Gate::authorize('gestionar-clientes');
+        Gate::authorize('clientes.crear');
 
         $this->reset(['n_tipo', 'n_negocio', 'n_nombre', 'n_apellido', 'n_telefono', 'n_direccion', 'n_zona', 'n_ruc', 'n_dni']);
         // Si buscó un número de teléfono y no lo encontró, se aprovecha
@@ -147,7 +147,7 @@ new class extends Component
     // Crea el cliente con lo mínimo para entregar hoy; los demás datos se completan luego en Clientes
     public function registrarCliente()
     {
-        Gate::authorize('gestionar-clientes');
+        Gate::authorize('clientes.crear');
 
         $comercial = $this->n_tipo === 'comercial';
 
@@ -234,7 +234,7 @@ new class extends Component
 
     public function guardar(PedidoService $pedidos)
     {
-        Gate::authorize('gestionar-pedidos');
+        Gate::authorize($this->pedido ? 'pedidos.editar' : 'pedidos.crear');
 
         // Quien inició sesión es quien toma el pedido (recepcionista o dueño); nadie elige a otra persona
         if (! $this->pedido) {
@@ -271,7 +271,7 @@ new class extends Component
     #[On('editar-pedido')]
     public function editar($id)
     {
-        Gate::authorize('gestionar-pedidos');
+        Gate::authorize('pedidos.editar');
 
         $this->pedido = Pedido::findOrFail($id);
         $this->fill([
@@ -347,6 +347,7 @@ new class extends Component
         <p class="mb-3 rounded bg-green-100 px-3 py-2 text-green-700">{{ session('ok') }}</p>
     @endif
 
+    @if ($pedido ? auth()->user()->can('pedidos.editar') : auth()->user()->can('pedidos.crear'))
     <form wire:submit="guardar" class="space-y-4">
         <h2 class="text-lg font-bold">{{ $pedido ? 'Editar pedido #' . $pedido->id : 'Nuevo pedido' }}</h2>
 
@@ -400,8 +401,10 @@ new class extends Component
                     @endif
                 </div>
             @elseif (! $pedido && ! $registrando)
+                @can('clientes.crear')
                 <button type="button" wire:click="abrirRegistro"
                         class="mt-2 rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700">+ Cliente nuevo (registro rápido)</button>
+                @endcan
             @endif
 
             {{-- Registro rápido: lo mínimo para entregar hoy --}}
@@ -602,4 +605,7 @@ new class extends Component
                     class="rounded bg-gray-400 px-4 py-2 text-white hover:bg-gray-500">Cancelar</button>
         </div>
     </form>
+    @else
+        <p class="text-sm text-gray-500">No tienes permiso para registrar nuevos. Pulsa <strong>Editar</strong> en la lista para modificar uno.</p>
+    @endif
 </div>

@@ -20,7 +20,7 @@ new class extends Component
     <div class="mt-8">@livewire('stock-kardex')</div>
 @endsection
 
-@can('registrar-movimiento')
+@can('stock.movimiento')
 @section('formulario')
     @livewire('stock-form')
 @endsection

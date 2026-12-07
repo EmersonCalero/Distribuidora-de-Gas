@@ -83,7 +83,7 @@ new class extends Component
 
     public function guardar()
     {
-        Gate::authorize('gestionar-empleados');
+        Gate::authorize($this->registro ? 'empleados.editar' : 'empleados.crear');
 
         $datos = $this->validate();
 
@@ -132,7 +132,7 @@ new class extends Component
     #[On('editar-empleado')]
     public function editar($id)
     {
-        Gate::authorize('gestionar-empleados');
+        Gate::authorize('empleados.editar');
 
         $this->registro = Empleado::with('usuario')->findOrFail($id);
         $this->fill([
@@ -159,6 +159,7 @@ new class extends Component
         <p class="mb-3 rounded bg-green-100 px-3 py-2 text-green-700">{{ session('ok') }}</p>
     @endif
 
+    @if ($registro ? auth()->user()->can('empleados.editar') : auth()->user()->can('empleados.crear'))
     <form wire:submit="guardar" class="space-y-4">
         <h2 class="text-lg font-bold">{{ $registro ? 'Editar empleado' : 'Nuevo empleado' }}</h2>
 
@@ -239,4 +240,7 @@ new class extends Component
                     class="rounded bg-gray-400 px-4 py-2 text-white hover:bg-gray-500">Cancelar</button>
         </div>
     </form>
+    @else
+        <p class="text-sm text-gray-500">No tienes permiso para registrar nuevos. Pulsa <strong>Editar</strong> en la lista para modificar uno.</p>
+    @endif
 </div>

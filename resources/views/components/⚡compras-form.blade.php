@@ -50,7 +50,7 @@ new class extends Component
 
     public function guardar(CompraService $servicio)
     {
-        Gate::authorize('registrar-movimiento');
+        Gate::authorize('compras.registrar');
 
         $datos = $this->validate();
         $datos['user_id'] = auth()->id() ?? User::value('id');

@@ -50,7 +50,7 @@ new class extends Component
 
     public function eliminar($id)
     {
-        Gate::authorize('es-admin');
+        Gate::authorize('balones.eliminar');
 
         $this->reset(['mensaje', 'error']);
 
@@ -106,12 +106,14 @@ new class extends Component
                     <td class="p-2">S/ {{ number_format($r->precio_venta, 2) }}</td>
                     <td class="p-2"><span class="capitalize">{{ $r->estado }}</span></td>
                     <td class="p-2">
-                        @can('es-admin')
+                        @can('balones.editar')
                         <button type="button"
                                 wire:click="$dispatch('editar-balon', { id: {{ $r->id }} })"
                                 class="rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700">
                             Editar
                         </button>
+                        @endcan
+                        @can('balones.eliminar')
                         <button type="button"
                                 wire:click="eliminar({{ $r->id }})"
                                 wire:confirm="¿Eliminar este registro? Esta acción no se puede deshacer."

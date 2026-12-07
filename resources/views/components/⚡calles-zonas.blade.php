@@ -20,7 +20,7 @@ new class extends Component
 
     public function agregar()
     {
-        Gate::authorize('es-admin');
+        Gate::authorize('calles.agregar');
 
         $this->validate([
             'nombre' => ['required', 'string', 'max:120', Rule::unique('calles', 'nombre')],
@@ -38,7 +38,7 @@ new class extends Component
 
     public function cambiarZona(int $id, string $zona)
     {
-        Gate::authorize('es-admin');
+        Gate::authorize('calles.agregar');
 
         Calle::findOrFail($id)->update(['zona' => $zona]);
         $this->mensaje = 'Zona de la calle actualizada.';
@@ -46,7 +46,7 @@ new class extends Component
 
     public function eliminar(int $id)
     {
-        Gate::authorize('es-admin');
+        Gate::authorize('calles.eliminar');
 
         Calle::findOrFail($id)->delete();
         $this->mensaje = 'Calle eliminada.';
@@ -78,7 +78,7 @@ new class extends Component
         <p class="rounded bg-green-100 px-3 py-2 text-sm text-green-700">{{ $mensaje }}</p>
     @endif
 
-    @can('es-admin')
+    @can('calles.agregar')
         <form wire:submit="agregar" class="grid grid-cols-1 gap-2 md:grid-cols-3">
             <div>
                 <input type="text" wire:model="nombre" placeholder="Calle (Ej.: Jr. Kiteni)" class="w-full border rounded px-3 py-2">
@@ -106,7 +106,7 @@ new class extends Component
                 <th class="p-2">Zona</th>
                 <th class="p-2">Sede</th>
                 <th class="p-2">Mapa</th>
-                @can('es-admin') <th class="p-2"></th> @endcan
+                @can('calles.eliminar') <th class="p-2"></th> @endcan
             </tr>
         </thead>
         <tbody>
@@ -114,7 +114,7 @@ new class extends Component
                 <tr wire:key="calle-{{ $c->id }}" class="border-b">
                     <td class="p-2">{{ $c->nombre }}</td>
                     <td class="p-2">
-                        @can('es-admin')
+                        @can('calles.agregar')
                             <select x-on:change="$wire.cambiarZona({{ $c->id }}, $event.target.value)" class="border rounded px-2 py-1">
                                 @foreach ($zonas->merge([$c->zona])->unique() as $z)
                                     <option value="{{ $z }}" @selected($z === $c->zona)>{{ $z }}</option>
@@ -132,7 +132,7 @@ new class extends Component
                             <span class="text-gray-400">-</span>
                         @endif
                     </td>
-                    @can('es-admin')
+                    @can('calles.eliminar')
                         <td class="p-2">
                             <button type="button" wire:click="eliminar({{ $c->id }})" wire:confirm="¿Quitar la calle {{ $c->nombre }}?"
                                     class="rounded bg-red-600 px-2 py-1 text-xs text-white hover:bg-red-700">Quitar</button>

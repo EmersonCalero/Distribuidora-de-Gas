@@ -19,6 +19,8 @@ new class extends Component
     @livewire('compras-index')
 @endsection
 
+@can('compras.registrar')
 @section('formulario')
     @livewire('compras-form')
 @endsection
+@endcan

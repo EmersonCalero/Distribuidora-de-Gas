@@ -3,7 +3,6 @@
 use App\Models\Almacen;
 use App\Models\Balon;
 use App\Models\StockBalon;
-use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -23,12 +22,9 @@ new class extends Component
     #[Url(as: 'nivel', except: '')]
     public $nivel = '';
 
-    // Casilla de la medición: paginado o todo junto
-    public $paginar = true;
-
     public function updating($propiedad)
     {
-        if (in_array($propiedad, ['almacen_id', 'balon_id', 'nivel', 'paginar'])) {
+        if (in_array($propiedad, ['almacen_id', 'balon_id', 'nivel'])) {
             $this->resetPage();
         }
     }
@@ -59,26 +55,10 @@ new class extends Component
 
         $consulta->orderBy('almacen_id')->orderBy('balon_id');
 
-        // ===== MEDICIÓN: sin paginar vs paginado =====
-        DB::flushQueryLog();
-        DB::enableQueryLog();
-        $memoriaInicio = memory_get_usage();
-        $inicio = microtime(true);
-
-        $stocks = $this->paginar ? $consulta->paginate(10) : $consulta->get();
-
-        $medicion = [
-            'modo' => $this->paginar ? 'Paginado (10 por página)' : 'Sin paginar (todo)',
-            'filas' => $stocks->count(),
-            'tiempo' => round((microtime(true) - $inicio) * 1000, 1),
-            'consultas' => count(DB::getQueryLog()),
-            'memoria' => round((memory_get_usage() - $memoriaInicio) / 1024 / 1024, 2),
-        ];
-        DB::disableQueryLog();
+        $stocks = $consulta->paginate(10);
 
         return [
             'stocks' => $stocks,
-            'medicion' => $medicion,
             'almacenes' => Almacen::orderBy('nombre')->get(['id', 'nombre']),
             'balones' => Balon::orderBy('capacidad_kg')->orderBy('marca')->orderBy('tipo')->get(['id', 'codigo', 'marca', 'tipo', 'capacidad_kg']),
         ];
@@ -107,19 +87,6 @@ new class extends Component
             <option value="medio">Medio (51 a 100)</option>
             <option value="alto">Alto (más de 100)</option>
         </select>
-        <label class="flex items-center gap-2 bg-white border rounded px-3 py-2">
-            <input type="checkbox" wire:model.live="paginar">
-            Paginar
-        </label>
-    </div>
-
-    {{-- Cuadro de medición --}}
-    <div class="bg-yellow-100 border border-yellow-400 rounded p-3 text-sm">
-        <strong>Medición:</strong> {{ $medicion['modo'] }} ·
-        Filas: <strong>{{ $medicion['filas'] }}</strong> ·
-        Tiempo: <strong>{{ $medicion['tiempo'] }} ms</strong> ·
-        Consultas SQL: <strong>{{ $medicion['consultas'] }}</strong> ·
-        Memoria: <strong>{{ $medicion['memoria'] }} MB</strong>
     </div>
 
     <div class="overflow-x-auto"><table class="w-full text-left bg-white rounded">
@@ -161,7 +128,5 @@ new class extends Component
         </tbody>
     </table></div>
 
-    @if ($paginar)
-        {{ $stocks->links() }}
-    @endif
+    {{ $stocks->links() }}
 </div>

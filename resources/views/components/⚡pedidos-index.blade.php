@@ -48,7 +48,7 @@ new class extends Component
 
     public function cancelar(int $id, PedidoService $pedidos)
     {
-        Gate::authorize('gestionar-pedidos');
+        Gate::authorize('pedidos.cancelar');
 
         try {
             $pedidos->cancelar(Pedido::findOrFail($id));
@@ -207,13 +207,19 @@ new class extends Component
                         @endif
                         @if ($p->estado === 'pendiente')
                             <div class="flex flex-wrap gap-1">
+                                @can('pedidos.editar')
                                 <button type="button" wire:click="$dispatch('editar-pedido', { id: {{ $p->id }} })"
                                         class="rounded bg-blue-600 px-2 py-1 text-xs text-white hover:bg-blue-700">Editar</button>
+                                @endcan
+                                @can('pedidos.confirmar')
                                 <button type="button" wire:click="$dispatch('confirmar-pedido', { id: {{ $p->id }} })"
                                         class="rounded bg-green-600 px-2 py-1 text-xs text-white hover:bg-green-700">Confirmar</button>
+                                @endcan
+                                @can('pedidos.cancelar')
                                 <button type="button" wire:click="cancelar({{ $p->id }})"
                                         wire:confirm="¿Cancelar este pedido?"
                                         class="rounded bg-red-600 px-2 py-1 text-xs text-white hover:bg-red-700">Cancelar</button>
+                                @endcan
                             </div>
                         @endif
                     </td>

@@ -50,7 +50,7 @@ new class extends Component
     #[On('editar-ruta')]
     public function editar($id)
     {
-        Gate::authorize('gestionar-rutas');
+        Gate::authorize('rutas.planificar');
 
         $this->ruta = RutaEntrega::findOrFail($id);
         $this->fill([
@@ -63,7 +63,7 @@ new class extends Component
 
     public function guardar()
     {
-        Gate::authorize('gestionar-rutas');
+        Gate::authorize('rutas.planificar');
 
         $datos = $this->validate();
 

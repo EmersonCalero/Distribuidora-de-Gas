@@ -39,7 +39,7 @@ new class extends Component
 
     public function verificar(int $id, CajaService $caja)
     {
-        Gate::authorize('gestionar-caja');
+        Gate::authorize('caja.verificar');
         $this->mensaje = $this->error = '';
 
         $pago = Pago::findOrFail($id);
@@ -57,7 +57,7 @@ new class extends Component
 
     public function rechazar(int $id, CajaService $caja)
     {
-        Gate::authorize('gestionar-caja');
+        Gate::authorize('caja.verificar');
         $this->mensaje = $this->error = '';
 
         $pago = Pago::findOrFail($id);
@@ -212,13 +212,17 @@ new class extends Component
                         <td class="p-2">{{ $pg->user->name }}<div class="text-xs text-gray-500">{{ $pg->created_at->format('d/m H:i') }}</div></td>
                         <td class="p-2">
                             <div class="flex flex-wrap gap-1">
+                                @can('caja.verificar')
                                 <button type="button" wire:click="verificar({{ $pg->id }})"
                                         class="rounded bg-green-600 px-2 py-1 text-xs text-white hover:bg-green-700">Verificar</button>
+                                @endcan
                                 <input type="text" wire:model="motivos.{{ $pg->id }}" placeholder="Motivo si rechazas"
                                        class="w-32 border rounded px-2 py-1 text-xs">
+                                @can('caja.verificar')
                                 <button type="button" wire:click="rechazar({{ $pg->id }})"
                                         wire:confirm="¿Rechazar este cobro? No contará para el saldo."
                                         class="rounded bg-red-600 px-2 py-1 text-xs text-white hover:bg-red-700">Rechazar</button>
+                                @endcan
                             </div>
                         </td>
                     </tr>
@@ -290,8 +294,10 @@ new class extends Component
                         <td class="p-2 text-right whitespace-nowrap font-semibold {{ $saldo > 0 ? 'text-red-700' : 'text-green-700' }}">S/ {{ number_format($saldo, 2) }}</td>
                         <td class="p-2">
                             <div class="flex flex-wrap gap-1">
+                                @can('caja.cobrar')
                                 <button type="button" wire:click="$dispatch('cobrar-pedido', { id: {{ $p->id }} })"
                                         class="rounded bg-blue-600 px-2 py-1 text-xs text-white hover:bg-blue-700">{{ $saldo > 0 ? 'Cobrar' : 'Ver' }}</button>
+                                @endcan
                                 <a href="{{ route('comprobantes.show', $p) }}" target="_blank"
                                    class="rounded bg-gray-600 px-2 py-1 text-xs text-white hover:bg-gray-700">{{ ucfirst($p->tipo_comprobante) }}</a>
                             </div>

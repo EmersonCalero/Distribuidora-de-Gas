@@ -66,7 +66,7 @@ new class extends Component
 
     public function guardar(StockService $stock)
     {
-        Gate::authorize('registrar-movimiento');
+        Gate::authorize('stock.movimiento');
 
         $datos = $this->validate();
 

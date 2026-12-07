@@ -78,7 +78,7 @@ new class extends Component
     // Elimina un cliente solo si nunca hizo pedidos (RN-09: el historial no se borra)
     public function eliminar($id)
     {
-        Gate::authorize('gestionar-clientes');
+        Gate::authorize('clientes.eliminar');
 
         $this->reset(['mensaje', 'error']);
 
@@ -169,28 +169,36 @@ new class extends Component
                     <td class="p-2">{{ $cliente->zona }}</td>
                     <td class="p-2">{{ $cliente->pedidos_count }}</td>
                     <td class="p-2">
+                        @can('clientes.historial')
                         <button type="button"
                                 wire:click="$dispatch('ver-historial', { id: {{ $cliente->id }} })"
                                 class="rounded bg-gray-600 px-3 py-1 text-sm text-white hover:bg-gray-700">
                             Historial
                         </button>
+                        @endcan
+                        @can('clientes.crear')
                         <button type="button"
                                 wire:click="$dispatch('otra-cuenta-cliente', { id: {{ $cliente->id }} })"
                                 title="Registrar la casa o el negocio de esta misma persona"
                                 class="rounded bg-teal-600 px-3 py-1 text-sm text-white hover:bg-teal-700">
                             {{ $cliente->tipo_cliente === 'residencial' ? '+ Negocio' : '+ Casa' }}
                         </button>
+                        @endcan
+                        @can('clientes.editar')
                         <button type="button"
                                 wire:click="$dispatch('editar-cliente', { id: {{ $cliente->id }} })"
                                 class="rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700">
                             Editar
                         </button>
+                        @endcan
+                        @can('clientes.eliminar')
                         <button type="button"
                                 wire:click="eliminar({{ $cliente->id }})"
                                 wire:confirm="¿Eliminar a este cliente? Esta acción no se puede deshacer."
                                 class="rounded bg-red-600 px-3 py-1 text-sm text-white hover:bg-red-700">
                             Eliminar
                         </button>
+                        @endcan
                     </td>
                 </tr>
             @empty

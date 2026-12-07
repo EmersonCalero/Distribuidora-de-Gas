@@ -170,9 +170,9 @@ new class extends Component
         <thead>
             <tr class="bg-gray-200">
                 <th class="p-2">Ruta</th>
-                <th class="hidden p-2 md:table-cell">Moto y repartidor</th>
-                <th class="hidden p-2 md:table-cell">Carga</th>
-                <th class="hidden p-2 md:table-cell">Pedidos</th>
+                <th class="hidden p-2 xl:table-cell">Moto y repartidor</th>
+                <th class="hidden p-2 xl:table-cell">Carga</th>
+                <th class="hidden p-2 xl:table-cell">Pedidos</th>
                 <th class="p-2">Acciones</th>
             </tr>
         </thead>
@@ -193,17 +193,21 @@ new class extends Component
                             </div>
                         @endif
                         {{-- Paradas de la ruta: a quién, dónde y cuánto cobrar --}}
-                        <div class="text-xs text-gray-600 md:hidden">
-                            {{ $r->vehiculo ? 'Moto ' . $r->vehiculo->placa : 'Sin moto' }} · {{ $r->textoCarga() }} · {{ $r->pedidos_completados }} de {{ $r->pedidos_planificados }} entregados
+                        <div class="mt-1 text-xs text-gray-600 xl:hidden">
+                            {{ $r->vehiculo ? 'Moto ' . $r->vehiculo->placa : 'Sin moto' }}{{ $r->empleado ? ' · ' . $r->empleado->usuario->nombre : '' }}<br>
+                            {{ $r->textoCarga() }} · {{ $r->pedidos_completados }} de {{ $r->pedidos_planificados }} entregados
                         </div>
-                        <ul class="mt-2 space-y-2 text-sm md:text-xs">
+                        <ul class="mt-2 space-y-2 text-sm xl:text-xs">
                             @foreach ($r->pedidos as $p)
                                 @php $direccion = $p->direccion_entrega ?: $p->cliente->direccion; @endphp
-                                <li wire:key="parada-{{ $p->id }}" class="rounded border bg-gray-50 p-2 {{ $p->estado === 'entregado' ? 'opacity-60' : '' }}">
-                                    <div class="{{ $p->estado === 'entregado' ? 'line-through' : '' }}">
+                                <li wire:key="parada-{{ $p->id }}" class="rounded border p-2 {{ $p->estado === 'entregado' ? 'border-green-200 bg-green-50 text-gray-600' : 'bg-gray-50' }}">
+                                    @if ($p->estado === 'entregado')
+                                        <span class="mb-1 inline-block rounded bg-green-600 px-2 text-xs font-semibold text-white">✓ Entregado</span>
+                                    @endif
+                                    <div>
                                         #{{ $p->id }} <strong>{{ $p->cliente->nombreMostrar() }}</strong> · Tel. {{ $p->cliente->usuario->telefono }}<br>
                                         {{ $direccion }} · {{ $p->cantidad }} x {{ $p->balon->descripcion() }}
-                                        · cobrar S/ {{ number_format($p->saldo(), 2) }}{{ $p->usa_fise ? ' (FISE)' : '' }}
+                                        · @if ($p->saldo() > 0) {{ $p->estado === 'entregado' ? 'debe' : 'cobrar' }} S/ {{ number_format($p->saldo(), 2) }} @else pagado @endif{{ $p->usa_fise ? ' (FISE)' : '' }}
                                     </div>
                                     @if ($p->comentario)
                                         <div class="italic text-gray-600">"{{ $p->comentario }}"</div>
@@ -214,7 +218,7 @@ new class extends Component
                                             <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($direccion . ', Quillabamba') }}" target="_blank"
                                                class="rounded bg-blue-600 px-3 py-2 text-xs font-semibold text-white">Ver en mapa</a>
                                             @if ($p->estado === 'en_ruta' && $r->estado === 'en_transito')
-                                                @can('registrar-entregas')
+                                                @can('entregas.registrar')
                                                     <a href="{{ route('entregas.index', ['pedido' => $p->id]) }}"
                                                        class="rounded bg-indigo-600 px-3 py-2 text-xs font-semibold text-white">Registrar entrega</a>
                                                 @endcan
@@ -234,20 +238,23 @@ new class extends Component
                             </div>
                         @endif
                     </td>
-                    <td class="hidden p-2 text-sm md:table-cell">
+                    <td class="hidden p-2 text-sm xl:table-cell">
                         {{ $r->vehiculo ? $r->vehiculo->nombre() : 'Sin moto' }}<br>
                         <span class="text-xs text-gray-500">
                             {{ $r->empleado ? $r->empleado->usuario->apellido . ', ' . $r->empleado->usuario->nombre : 'Sin repartidor' }}
                         </span>
                     </td>
-                    <td class="hidden p-2 text-sm whitespace-nowrap md:table-cell">
-                        {{ $r->textoCarga() }}
+                    <td class="hidden p-2 text-sm xl:table-cell">
+                        @php $c = $r->carga(); @endphp
+                        @if ($c['chicos']) <div>{{ $c['chicos'] }} x 10 kg</div> @endif
+                        @if ($c['grandes']) <div>{{ $c['grandes'] }} x 45 kg</div> @endif
+                        <div class="text-xs text-gray-500">{{ $c['viajes'] }} {{ $c['viajes'] === 1 ? 'viaje' : 'viajes' }} en moto</div>
                     </td>
-                    <td class="hidden p-2 text-sm md:table-cell">{{ $r->pedidos_completados }} / {{ $r->pedidos_planificados }}</td>
+                    <td class="hidden p-2 text-sm xl:table-cell">{{ $r->pedidos_completados }} / {{ $r->pedidos_planificados }}</td>
                     <td class="p-2">
                         <div class="flex flex-wrap gap-1">
                             @if ($r->estado === 'planificada')
-                                @can('gestionar-rutas')
+                                @can('rutas.planificar')
                                     <button type="button" wire:click="$dispatch('editar-ruta', { id: {{ $r->id }} })"
                                             class="rounded bg-blue-600 px-2 py-1 text-xs text-white hover:bg-blue-700">Planificar</button>
                                 @endcan

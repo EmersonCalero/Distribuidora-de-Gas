@@ -19,7 +19,7 @@ new class extends Component
 
     public function asignar(int $id, RutaService $rutas)
     {
-        Gate::authorize('gestionar-rutas');
+        Gate::authorize('rutas.asignar');
 
         $this->mensaje = $this->error = '';
 
@@ -40,7 +40,7 @@ new class extends Component
 
     public function asignarTodos(RutaService $rutas)
     {
-        Gate::authorize('gestionar-rutas');
+        Gate::authorize('rutas.asignar');
 
         $this->mensaje = $this->error = '';
         $hechos = 0;
@@ -70,8 +70,10 @@ new class extends Component
     <div class="flex items-center justify-between">
         <h2 class="text-lg font-bold">Pedidos por asignar ({{ $pendientes->count() }})</h2>
         @if ($pendientes->isNotEmpty())
+            @can('rutas.asignar')
             <button type="button" wire:click="asignarTodos"
                     class="rounded bg-green-600 px-3 py-1 text-sm text-white hover:bg-green-700">Asignar todos</button>
+            @endcan
         @endif
     </div>
 
@@ -109,8 +111,10 @@ new class extends Component
                         <td class="p-2">{{ $p->cliente->zona }}<div class="text-xs text-sky-800">{{ $p->almacen?->nombreCorto() ?? 'Sin sede' }}</div></td>
                         <td class="p-2">{{ $p->cantidad }}</td>
                         <td class="p-2">
+                            @can('rutas.asignar')
                             <button type="button" wire:click="asignar({{ $p->id }})"
                                     class="rounded bg-blue-600 px-2 py-1 text-xs text-white hover:bg-blue-700">Asignar a ruta</button>
+                            @endcan
                         </td>
                     </tr>
                 @endforeach

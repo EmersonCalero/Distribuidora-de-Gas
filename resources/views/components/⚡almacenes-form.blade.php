@@ -3,6 +3,7 @@
 use App\Models\Almacen;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 
 new class extends Component
@@ -51,6 +52,8 @@ new class extends Component
 
     public function guardar()
     {
+        Gate::authorize($this->registro ? 'almacenes.editar' : 'almacenes.crear');
+
         $datos = $this->validate();
         $datos['latitud'] = filled($datos['latitud']) ? $datos['latitud'] : null;
         $datos['longitud'] = filled($datos['longitud']) ? $datos['longitud'] : null;
@@ -86,6 +89,8 @@ new class extends Component
     #[On('editar-almacen')]
     public function editar($id)
     {
+        Gate::authorize('almacenes.editar');
+
         $this->registro = Almacen::findOrFail($id);
         $this->fill([
             'nombre' => $this->registro->nombre,
@@ -105,6 +110,7 @@ new class extends Component
         <p class="mb-3 rounded bg-green-100 px-3 py-2 text-green-700">{{ session('ok') }}</p>
     @endif
 
+    @if ($registro ? auth()->user()->can('almacenes.editar') : auth()->user()->can('almacenes.crear'))
     <form wire:submit="guardar" class="space-y-4">
         <h2 class="text-lg font-bold">{{ $registro ? 'Editar almacén' : 'Nuevo almacén' }}</h2>
 
@@ -151,4 +157,7 @@ new class extends Component
                     class="rounded bg-gray-400 px-4 py-2 text-white hover:bg-gray-500">Cancelar</button>
         </div>
     </form>
+    @else
+        <p class="text-sm text-gray-500">No tienes permiso para registrar nuevos. Pulsa <strong>Editar</strong> en la lista para modificar uno.</p>
+    @endif
 </div>

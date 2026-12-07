@@ -50,7 +50,7 @@ new class extends Component
 
     public function abrir($id)
     {
-        Gate::authorize('gestionar-caja');
+        Gate::authorize('caja.cobrar');
 
         $this->pedido = Pedido::with(['cliente.usuario', 'balon'])->findOrFail($id);
         $this->monto = number_format(max($this->disponible(), 0), 2, '.', '');
@@ -69,7 +69,7 @@ new class extends Component
 
     public function cobrar(CajaService $caja)
     {
-        Gate::authorize('gestionar-caja');
+        Gate::authorize('caja.cobrar');
 
         $datos = $this->validate();
 
@@ -87,7 +87,7 @@ new class extends Component
 
     public function guardarCompromiso(CajaService $caja)
     {
-        Gate::authorize('gestionar-caja');
+        Gate::authorize('caja.cobrar');
 
         $this->validate([
             'fecha_compromiso_pago' => ['nullable', 'date'],

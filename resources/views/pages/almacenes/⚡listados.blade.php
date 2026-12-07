@@ -20,6 +20,8 @@ new class extends Component
     @livewire('calles-zonas')
 @endsection
 
+@canany(['almacenes.crear', 'almacenes.editar'])
 @section('formulario')
     @livewire('almacenes-form')
 @endsection
+@endcanany

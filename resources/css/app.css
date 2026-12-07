@@ -4,6 +4,217 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Colores de la marca (estilo Q'ali-Gas) */
+    --color-gas-rojo: #e53935;
+    --color-gas-rojo-oscuro: #c62828;
+    --color-gas-negro: #121212;
+    --color-gas-fondo: #e0e0e0;
+}
+
+/* =====================================================================
+   Apariencia general: fondo gris claro, tarjetas blancas muy redondeadas,
+   botones tipo píldora y tablas con cabecera negra.
+   Solo cambia cómo se ve; no toca el funcionamiento.
+   (Va fuera de @layer para ganarle a las clases de Tailwind de las vistas.)
+   ===================================================================== */
+
+body.tema {
+    background: var(--color-gas-fondo);
+    color: var(--color-gas-negro);
+}
+
+/* Tarjetas y paneles blancos (formularios, login, historial...) */
+.tema main div.bg-white.rounded-xl,
+.tema main div.bg-white.rounded {
+    border-radius: 24px;
+    border: 1px solid #ccc;
+    box-shadow: none;
+    transition: border-color 0.3s;
+}
+.tema main div.bg-white.rounded-xl:hover {
+    border-color: var(--color-gas-negro);
+}
+
+/* Tablas: marco blanco redondeado y cabecera negra */
+.tema main .overflow-x-auto:has(> table) {
+    border-radius: 20px;
+    border: 1px solid #ccc;
+    background: #fff;
+}
+.tema main table {
+    border-radius: 0;
+    background: #fff;
+}
+.tema main thead tr {
+    background: var(--color-gas-negro);
+    color: #fff;
+}
+.tema main thead th {
+    padding: 0.8rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+.tema main tbody tr {
+    border-color: #eee;
+    transition: background-color 0.2s;
+}
+.tema main tbody tr:hover {
+    background-color: #fafafa;
+}
+
+/* Campos de formulario */
+.tema input:not([type='checkbox']):not([type='radio']):not([type='file']),
+.tema select,
+.tema textarea {
+    border: 1px solid #ccc;
+    border-radius: 12px;
+    background-color: #fdfdfd;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.tema input:not([type='checkbox']):not([type='radio']):not([type='file']):focus,
+.tema select:focus,
+.tema textarea:focus {
+    outline: none;
+    border-color: var(--color-gas-negro);
+    box-shadow: 0 0 0 3px rgb(229 57 53 / 0.15);
+}
+.tema input[type='checkbox'],
+.tema input[type='radio'] {
+    accent-color: var(--color-gas-rojo);
+}
+
+/* Títulos de los paneles */
+.tema main h2 {
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+/* Botones: píldora, en negrita y con un pequeño salto al pasar el mouse */
+.tema button.rounded,
+.tema a.rounded[class*='bg-'],
+.tema label.rounded[class*='bg-'] {
+    border-radius: 9999px;
+    font-weight: 700;
+    transition: transform 0.2s, background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.tema button.rounded:hover:not(:disabled),
+.tema a.rounded[class*='bg-']:hover,
+.tema label.rounded[class*='bg-']:hover {
+    transform: translateY(-1px);
+}
+.tema button.rounded:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+/* Acción principal (Guardar, Confirmar, Cobrar, Iniciar, Llamar...): rojo de la marca */
+.tema :is(button, a, label).bg-green-600,
+.tema :is(button, a, label).bg-indigo-600 {
+    background-color: var(--color-gas-rojo);
+    color: #fff;
+}
+.tema :is(button, a, label).bg-green-600:hover,
+.tema :is(button, a, label).bg-indigo-600:hover {
+    background-color: var(--color-gas-rojo-oscuro);
+    box-shadow: 0 8px 16px rgb(229 57 53 / 0.25);
+}
+
+/* Acción secundaria (Editar, Planificar, Ver en mapa, Ingresar...): negro */
+.tema :is(button, a, label).bg-blue-600,
+.tema :is(button, a, label).bg-sky-600,
+.tema :is(button, a, label).bg-teal-600,
+.tema :is(button, a, label).bg-gray-600,
+.tema :is(button, a, label).bg-gas-negro {
+    background-color: var(--color-gas-negro);
+    color: #fff;
+}
+.tema :is(button, a, label).bg-blue-600:hover,
+.tema :is(button, a, label).bg-sky-600:hover,
+.tema :is(button, a, label).bg-teal-600:hover,
+.tema :is(button, a, label).bg-gray-600:hover,
+.tema :is(button, a, label).bg-gas-negro:hover {
+    background-color: #333;
+    box-shadow: 0 8px 16px rgb(0 0 0 / 0.2);
+}
+
+/* Eliminar / rechazar: borde rojo; se rellena al pasar el mouse */
+.tema :is(button, a).bg-red-600 {
+    background-color: #fff;
+    color: var(--color-gas-rojo);
+    box-shadow: inset 0 0 0 2px var(--color-gas-rojo);
+}
+.tema :is(button, a).bg-red-600:hover {
+    background-color: var(--color-gas-rojo);
+    color: #fff;
+}
+
+/* Cancelar / No: blanco con borde gris */
+.tema :is(button, a).bg-gray-400 {
+    background-color: #fff;
+    color: var(--color-gas-negro);
+    box-shadow: inset 0 0 0 1px #bbb;
+}
+.tema :is(button, a).bg-gray-400:hover {
+    box-shadow: inset 0 0 0 1px var(--color-gas-negro);
+}
+
+/* Etiquetas (Sale de Almacén, Entregado, Frecuente...): píldoras como "GRATIS" */
+.tema span.rounded[class*='bg-'] {
+    border-radius: 9999px;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    font-weight: 700;
+}
+
+/* Mensajes de éxito / error y cajas de aviso */
+.tema main p.rounded,
+.tema main div.rounded[class*='bg-']:not(.bg-white) {
+    border-radius: 14px;
+}
+
+/* Paradas de la ruta y tarjetas internas */
+.tema main li.rounded {
+    border-radius: 16px;
+}
+
+/* Ventana de confirmación */
+.tema #confirmacion > div {
+    border-radius: 24px;
+}
+
+/* Paginación (Mostrando 1 a 10 de 19): botones redondos blancos, la página actual en rojo.
+   Siempre en modo claro, aunque la computadora esté en modo oscuro. */
+.tema nav[role='navigation'] p {
+    color: #555;
+}
+.tema nav[role='navigation'] .shadow-sm {
+    gap: 0.35rem;
+    box-shadow: none;
+}
+.tema nav[role='navigation'] :is(button, span).relative {
+    margin-left: 0;
+    min-width: 2.4rem;
+    justify-content: center;
+    border: 1px solid #ccc;
+    border-radius: 9999px;
+    background: #fff;
+    color: var(--color-gas-negro);
+    font-weight: 700;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+.tema nav[role='navigation'] button.relative:hover {
+    border-color: var(--color-gas-negro);
+    background: #f5f5f5;
+}
+.tema nav[role='navigation'] [aria-current='page'] > span {
+    border-color: var(--color-gas-rojo);
+    background: var(--color-gas-rojo);
+    color: #fff;
+}
+.tema nav[role='navigation'] [aria-disabled='true'] > span {
+    color: #bbb;
 }

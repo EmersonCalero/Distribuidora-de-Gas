@@ -22,5 +22,7 @@ new class extends Component
 @section('formulario')
     {{-- El panel de confirmar va arriba para que se vea al pulsar Confirmar --}}
     @livewire('pedidos-confirmar')
-    @livewire('pedidos-form')
+    @canany(['pedidos.crear', 'pedidos.editar'])
+        @livewire('pedidos-form')
+    @endcanany
 @endsection

@@ -20,7 +20,7 @@ new class extends Component
     @if (auth()->user()->rol === 'repartidor')
         @livewire('avisos-sede')
     @endif
-    @can('gestionar-rutas')
+    @can('rutas.asignar')
         @livewire('rutas-por-asignar')
     @endcan
     <div class="mt-4">
@@ -28,7 +28,7 @@ new class extends Component
     </div>
 @endsection
 
-@can('gestionar-rutas')
+@can('rutas.planificar')
 @section('formulario')
     @livewire('rutas-form')
 @endsection

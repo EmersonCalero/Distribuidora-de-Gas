@@ -3,6 +3,7 @@
 use App\Models\Almacen;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -49,6 +50,8 @@ new class extends Component
 
     public function eliminar($id)
     {
+        Gate::authorize('almacenes.eliminar');
+
         $this->reset(['mensaje', 'error']);
 
         $registro = Almacen::findOrFail($id);
@@ -99,17 +102,21 @@ new class extends Component
                     <td class="p-2">{{ number_format($r->capacidad) }} balones</td>
                     <td class="p-2 text-sm">{{ $r->zonas ?: '-' }}</td>
                     <td class="p-2">
+                        @can('almacenes.editar')
                         <button type="button"
                                 wire:click="$dispatch('editar-almacen', { id: {{ $r->id }} })"
                                 class="rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700">
                             Editar
                         </button>
+                        @endcan
+                        @can('almacenes.eliminar')
                         <button type="button"
                                 wire:click="eliminar({{ $r->id }})"
                                 wire:confirm="¿Eliminar este registro? Esta acción no se puede deshacer."
                                 class="rounded bg-red-600 px-3 py-1 text-sm text-white hover:bg-red-700">
                             Eliminar
                         </button>
+                        @endcan
                     </td>
                 </tr>
             @empty

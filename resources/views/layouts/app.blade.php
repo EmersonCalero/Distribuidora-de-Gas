@@ -4,36 +4,72 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('titulo', 'Distribuidora de Gas')</title>
+    {{-- Letra Inter, como la web de referencia --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     @vite('resources/css/app.css')
 </head>
-<body class="bg-gray-100">
+<body class="tema min-h-screen">
     {{-- Livewire necesita UN solo elemento dentro de body: este div envuelve todo --}}
-    <div>
-        @auth
-            <header class="flex flex-wrap items-center justify-between gap-2 bg-white px-3 py-2 shadow md:justify-end md:gap-4 md:px-6 md:py-3">
-                <span class="text-sm font-medium md:text-base">{{ auth()->user()->name }} <span class="text-sm text-gray-500">({{ ['admin' => 'Administrador', 'almacenero' => 'Almacenero', 'vendedora' => 'Recepcionista', 'repartidor' => 'Repartidor'][auth()->user()->rol] ?? auth()->user()->rol }})</span></span>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700">
-                        Salir
-                    </button>
-                </form>
-            </header>
-        @endauth
+    <div class="flex min-h-screen flex-col">
+        {{-- Barra superior fija: marca, usuario y menú --}}
+        <header class="sticky top-0 z-40 bg-gas-fondo shadow-[0_2px_5px_rgba(0,0,0,0.1)]">
+            <div class="container mx-auto flex items-center justify-between gap-3 px-3 py-2 md:px-6 md:py-3">
+                <a href="{{ url('/') }}" class="flex items-center gap-2">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-gas-rojo text-lg text-white md:h-10 md:w-10">🔥</span>
+                    <span class="leading-tight">
+                        <span class="block text-sm font-extrabold uppercase tracking-tight md:text-base">Distribuidora de Gas</span>
+                        <span class="block text-[0.7rem] font-semibold text-gray-600">Quillabamba</span>
+                    </span>
+                </a>
 
-        {{-- En PC: menú, contenido y formulario en columnas. En el celular: uno debajo del otro --}}
-        <div class="container mx-auto grid grid-cols-1 gap-4 px-3 py-3 md:mt-7 md:grid-cols-6 md:gap-0 md:px-6 md:py-10">
-            <div class="order-1 md:order-none md:col-span-1">
-                @yield('menu')
+                @auth
+                    <div class="flex items-center gap-2 md:gap-3">
+                        <span class="hidden text-right leading-tight sm:block">
+                            <span class="block text-sm font-bold">{{ auth()->user()->name }}</span>
+                            <span class="block text-xs text-gray-600">{{ ['admin' => 'Administrador', 'almacenero' => 'Almacenero', 'vendedora' => 'Recepcionista', 'repartidor' => 'Repartidor'][auth()->user()->rol] ?? auth()->user()->rol }}</span>
+                        </span>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="rounded bg-gas-negro px-4 py-2 text-xs font-bold uppercase text-white">
+                                Salir
+                            </button>
+                        </form>
+                    </div>
+                @endauth
             </div>
-            @hasSection('formulario')
-                {{-- En el celular el formulario va primero (registrar entrega, cobrar, nuevo pedido) --}}
-                <div class="order-3 min-w-0 md:order-none md:col-span-3">@yield('contenido')</div>
-                <div id="panel-formulario" class="order-2 min-w-0 scroll-mt-2 md:order-none md:col-span-2">@yield('formulario')</div>
-            @else
-                <div class="order-2 min-w-0 md:order-none md:col-span-5">@yield('contenido')</div>
+
+            @hasSection('menu')
+                <div class="container mx-auto px-3 md:px-6">
+                    @yield('menu')
+                </div>
             @endif
-        </div>
+        </header>
+
+        <main class="container mx-auto w-full flex-1 px-3 py-4 md:px-6 md:py-8">
+            @auth
+                <h1 class="mb-4 text-3xl font-extrabold uppercase tracking-tight md:mb-8 md:text-5xl">@yield('titulo')</h1>
+            @endauth
+
+            {{-- En PC: contenido y formulario en columnas. En el celular: uno debajo del otro --}}
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-5 md:gap-2">
+                @hasSection('formulario')
+                    {{-- En el celular el formulario va primero (registrar entrega, cobrar, nuevo pedido) --}}
+                    <div class="order-2 min-w-0 md:order-none md:col-span-3">@yield('contenido')</div>
+                    <div id="panel-formulario" class="order-1 min-w-0 scroll-mt-32 md:order-none md:col-span-2">@yield('formulario')</div>
+                @else
+                    <div class="min-w-0 md:col-span-5">@yield('contenido')</div>
+                @endif
+            </div>
+        </main>
+
+        <footer class="border-t border-[#ccc] bg-gas-fondo">
+            <div class="container mx-auto flex flex-col gap-1 px-3 py-6 text-xs text-gray-600 md:flex-row md:justify-between md:px-6">
+                <span class="font-extrabold uppercase text-gas-negro">Distribuidora de Gas · Quillabamba</span>
+                <span>Almacén N°1 Jr. Kiteni · Almacén N°2 Av. 25 de Julio</span>
+            </div>
+        </footer>
 
         {{-- Ventana para confirmar (eliminar, cancelar...): siempre al centro de la pantalla --}}
         <div id="confirmacion" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">

@@ -108,7 +108,7 @@ new class extends Component
 
     public function guardar()
     {
-        Gate::authorize('gestionar-clientes');
+        Gate::authorize($this->cliente ? 'clientes.editar' : 'clientes.crear');
 
         $datos = $this->validate();
 
@@ -161,7 +161,7 @@ new class extends Component
     #[On('otra-cuenta-cliente')]
     public function otraCuenta($id)
     {
-        Gate::authorize('gestionar-clientes');
+        Gate::authorize('clientes.crear');
 
         $origen = Cliente::with('usuario')->findOrFail($id);
         $this->reset();
@@ -182,7 +182,7 @@ new class extends Component
     #[On('editar-cliente')]
     public function editar($id)
     {
-        Gate::authorize('gestionar-clientes');
+        Gate::authorize('clientes.editar');
 
         $this->cliente = Cliente::with('usuario')->findOrFail($id);
         $this->fill([
@@ -212,6 +212,7 @@ new class extends Component
         <p class="mb-3 rounded bg-green-100 px-3 py-2 text-green-700">{{ session('ok') }}</p>
     @endif
 
+    @if ($cliente ? auth()->user()->can('clientes.editar') : auth()->user()->can('clientes.crear'))
     <form wire:submit="guardar" class="space-y-4">
         <h2 class="text-lg font-bold">{{ $cliente ? 'Editar cliente' : ($persona_id ? 'Otra dirección de ' . $nombre . ' ' . $apellido : 'Nuevo cliente') }}</h2>
         @if ($persona_id)
@@ -340,4 +341,7 @@ new class extends Component
                     class="rounded bg-gray-400 px-4 py-2 text-white hover:bg-gray-500">Cancelar</button>
         </div>
     </form>
+    @else
+        <p class="text-sm text-gray-500">No tienes permiso para registrar nuevos. Pulsa <strong>Editar</strong> en la lista para modificar uno.</p>
+    @endif
 </div>

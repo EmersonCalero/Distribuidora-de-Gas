@@ -31,7 +31,7 @@ new class extends Component
 
     public function confirmar(PedidoService $pedidos)
     {
-        Gate::authorize('gestionar-pedidos');
+        Gate::authorize('pedidos.confirmar');
 
         $this->validate(
             ['almacen_id' => ['required', 'exists:almacenes,id']],

@@ -54,7 +54,7 @@ new class extends Component
 
     public function eliminar($id)
     {
-        Gate::authorize('gestionar-empleados');
+        Gate::authorize('empleados.eliminar');
 
         $this->reset(['mensaje', 'error']);
 
@@ -114,17 +114,21 @@ new class extends Component
                     <td class="p-2"><span class="capitalize">{{ $r->turno === 'manana' ? 'mañana' : $r->turno }}</span></td>
                     <td class="p-2">{{ substr($r->hora_ingreso, 0, 5) }} - {{ substr($r->hora_salida, 0, 5) }}</td>
                     <td class="p-2">
+                        @can('empleados.editar')
                         <button type="button"
                                 wire:click="$dispatch('editar-empleado', { id: {{ $r->id }} })"
                                 class="rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700">
                             Editar
                         </button>
+                        @endcan
+                        @can('empleados.eliminar')
                         <button type="button"
                                 wire:click="eliminar({{ $r->id }})"
                                 wire:confirm="¿Eliminar este registro? Esta acción no se puede deshacer."
                                 class="rounded bg-red-600 px-3 py-1 text-sm text-white hover:bg-red-700">
                             Eliminar
                         </button>
+                        @endcan
                     </td>
                 </tr>
             @empty

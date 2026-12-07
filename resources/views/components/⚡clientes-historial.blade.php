@@ -2,6 +2,7 @@
 
 use App\Models\Cliente;
 use Livewire\Attributes\On;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 
 new class extends Component
@@ -11,6 +12,8 @@ new class extends Component
     #[On('ver-historial')]
     public function abrir($id)
     {
+        Gate::authorize('clientes.historial');
+
         $this->cliente = Cliente::findOrFail($id);
     }
 

@@ -19,6 +19,8 @@ new class extends Component
     @livewire('vehiculos-index')
 @endsection
 
+@canany(['motos.crear', 'motos.editar'])
 @section('formulario')
     @livewire('vehiculos-form')
 @endsection
+@endcanany

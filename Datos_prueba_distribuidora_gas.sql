@@ -30,7 +30,8 @@ SET @vend2 = COALESCE((SELECT MIN(id) FROM users WHERE email = 'milagros@recepci
 SET @rep1  = COALESCE((SELECT MIN(id) FROM users WHERE email = 'aurelio@repartidor.distribuidora.pe'),
                       (SELECT MIN(id) FROM users WHERE rol = 'repartidor'), @admin);
 SET @rep2  = COALESCE((SELECT MIN(id) FROM users WHERE email = 'wilber@repartidor.distribuidora.pe'), @rep1);
-SET @alm   = COALESCE((SELECT MIN(id) FROM users WHERE rol = 'almacenero'), @admin);
+SET @alm   = COALESCE((SELECT MIN(id) FROM users WHERE email = 'jefferson@almacen.distribuidora.pe'),
+                    (SELECT MIN(id) FROM users WHERE rol = 'almacenero'), @admin);
 
 -- Fechas relativas
 SET @d30 = DATE_SUB(CURDATE(), INTERVAL 30 DAY);
@@ -148,7 +149,7 @@ INSERT INTO usuarios (id, nombre, apellido, dni, telefono, direccion, genero, fe
 (4,  'Edwin',   'Huallpa Condori', '47125896', '951236874', 'Jr. Dos de Mayo 118, Quillabamba', 'M', '1993-01-27', 'edwin.huallpa@ejemplo.test', NOW(), NOW()),
 (5,  'Wilber',  'Choque Ayma',     '45698712', '963258741', 'Jr. Sambaray 305, Quillabamba',   'M', '1992-06-30', 'wilber.choque@ejemplo.test', NOW(), NOW()),
 (6,  'Ronald',  'Puma Villca',     '48712365', '974125836', 'Av. 25 de Julio Mz. F Lt. 3, Quillabamba', 'M', '1995-12-12', 'ronald.puma@ejemplo.test', NOW(), NOW()),
-(7,  'Nilton',  'Ayma Choque',     '44589632', '962145873', 'Av. Bolognesi 410, Quillabamba',  'M', '1988-11-11', 'nilton.ayma@ejemplo.test', NOW(), NOW()),
+(7,  'Jefferson', 'Ayma Choque',   '44589632', '962145873', 'Av. Bolognesi 410, Quillabamba',  'M', '1988-11-11', 'jefferson.ayma@ejemplo.test', NOW(), NOW()),
 (8, 'Gladys',  'Mamani Torres',   '41258963', '984521036', 'Jr. Libertad 420, Quillabamba',    'F', '1979-06-15', NULL, NOW(), NOW()),
 (9, 'Julio',   'Ttito Salas',     '42369874', '973654128', 'Av. Ricardo Palma 318, Quillabamba', 'M', '1985-03-08', NULL, NOW(), NOW()),
 (10, 'Marleny', 'Choque Quispe',   '45871239', '965874123', 'Jr. Espinar 230, Quillabamba',   'F', '1982-12-01', 'polleria.buensabor@ejemplo.test', NOW(), NOW()),
@@ -419,6 +420,7 @@ UPDATE users SET empleado_id = 3 WHERE email IN ('aurelio@repartidor.distribuido
 UPDATE users SET empleado_id = 4 WHERE email = 'edwin@repartidor.distribuidora.pe';
 UPDATE users SET empleado_id = 5 WHERE email = 'wilber@repartidor.distribuidora.pe';
 UPDATE users SET empleado_id = 6 WHERE email = 'ronald@repartidor.distribuidora.pe';
+UPDATE users SET empleado_id = 7 WHERE email IN ('jefferson@almacen.distribuidora.pe', 'almacenero@distribuidora.test');
 
 -- Quién tomó cada pedido (cuenta de login de cada recepcionista, si existe)
 UPDATE pedidos SET registrado_por = (SELECT MIN(id) FROM users WHERE email = 'rosmery@recepcion.distribuidora.pe') WHERE empleado_id = 1;

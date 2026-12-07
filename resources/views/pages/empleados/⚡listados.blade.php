@@ -19,6 +19,8 @@ new class extends Component
     @livewire('empleados-index')
 @endsection
 
+@canany(['empleados.crear', 'empleados.editar'])
 @section('formulario')
     @livewire('empleados-form')
 @endsection
+@endcanany
